@@ -1,0 +1,361 @@
+/* Comportamento do site. Os dados ficam em config.js. */
+(() => {
+  "use strict";
+
+  const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
+  const $$ = (seletor, raiz = document) => [...raiz.querySelectorAll(seletor)];
+  const reduzMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- Utilidades ---------- */
+
+  // Usa append de texto: o conteúdo da configuração nunca é interpretado como HTML.
+  function criar(tag, atributos = {}, ...filhos) {
+    const el = document.createElement(tag);
+    Object.entries(atributos).forEach(([nome, valor]) => el.setAttribute(nome, valor));
+    el.append(...filhos);
+    return el;
+  }
+
+  function icone(nome, cheio = false) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    const use = document.createElementNS(ns, "use");
+    svg.setAttribute("class", cheio ? "icone icone--cheio" : "icone");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", `#i-${nome}`);
+    svg.append(use);
+    return svg;
+  }
+
+  const linkExterno = (url) => ({ href: url, target: "_blank", rel: "noopener noreferrer" });
+
+  let relogioAviso;
+  function avisar(texto) {
+    const aviso = $("#aviso");
+    aviso.textContent = texto;
+    aviso.classList.add("visivel");
+    clearTimeout(relogioAviso);
+    relogioAviso = setTimeout(() => aviso.classList.remove("visivel"), 4000);
+  }
+
+  /* ---------- Revelação ao rolar ---------- */
+
+  function prepararRevelacao() {
+    const observador = new IntersectionObserver((entradas) => {
+      entradas.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        target.classList.add("revelado");
+        observador.unobserve(target);
+      });
+    }, { threshold: 0.12 });
+
+    $$("[data-revelar]").forEach((el) => {
+      // Irmãos entram em cascata.
+      const posicao = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty("--atraso", `${(posicao % 5) * 0.07}s`);
+      observador.observe(el);
+    });
+  }
+
+  /* ---------- Projetos ---------- */
+
+  // Botões "Acessar site" e "GitHub", usados no cartão e na janela de detalhes.
+  function linksProjeto({ nome, site, github }) {
+    const links = criar("div", { class: "projeto__links" });
+    links.append(site
+      ? criar("a", { class: "botao botao--contorno", ...linkExterno(site), "aria-label": `Acessar site: ${nome} (abre em nova aba)` }, icone("externo"), "Acessar site")
+      : criar("span", { class: "botao botao--espera" }, "Link do site em breve"));
+    if (github) {
+      links.append(criar("a", { class: "botao botao--contorno", ...linkExterno(github), "aria-label": `GitHub: ${nome} (abre em nova aba)` }, icone("github", true), "GitHub"));
+    }
+    return links;
+  }
+
+  const listaTecnologias = (tecnologias) =>
+    criar("ul", { class: "projeto__techs", "aria-label": "Tecnologias" }, ...tecnologias.map((t) => criar("li", {}, t)));
+
+  function cartaoProjeto(projeto) {
+    const imagem = criar("button", { type: "button", class: "projeto__imagem", "aria-label": `Ver telas de ${projeto.nome}` },
+      criar("img", { src: projeto.imagem, alt: "", width: 1200, height: 750, loading: "lazy" }),
+      criar("span", { class: "projeto__ampliar" }, icone("ampliar")));
+    if (projeto.imagemIlustrativa) imagem.append(criar("span", { class: "projeto__selo" }, "Imagem ilustrativa"));
+
+    const botao = criar("button", { type: "button", class: "botao botao--cheio", "aria-label": `Ver detalhes de ${projeto.nome}` }, "Ver detalhes", icone("seta"));
+    [imagem, botao].forEach((el) => el.addEventListener("click", () => abrirDetalhes(projeto)));
+    const links = linksProjeto(projeto);
+    links.prepend(botao);
+
+    return criar("li", { class: "cartao projeto", "data-revelar": "" }, imagem,
+      criar("div", { class: "projeto__corpo" },
+        criar("h3", {}, projeto.nome),
+        criar("p", {}, projeto.descricao),
+        listaTecnologias(projeto.tecnologias),
+        links));
+  }
+
+  /* ---------- Janela de detalhes ---------- */
+
+  const janela = $("#detalhes");
+
+  function montarGaleria(projeto) {
+    const telas = [{ imagem: projeto.imagem, titulo: projeto.imagemIlustrativa ? "Imagem ilustrativa" : "Página inicial" }, ...(projeto.detalhes?.telas ?? [])];
+    const imagem = $("#galeria-imagem");
+    const miniaturas = telas.map(({ imagem: src, titulo, celular }) => criar("button", { type: "button", class: celular ? "celular" : "", "aria-label": titulo },
+      criar("img", { src, alt: "" })));
+
+    const mostrar = (indice) => {
+      const { imagem: src, titulo, celular } = telas[indice];
+      imagem.src = src;
+      imagem.alt = `${titulo}: ${projeto.nome}`;
+      imagem.classList.toggle("celular", Boolean(celular));
+      $("#galeria-legenda").textContent = titulo;
+      miniaturas.forEach((m, i) => m.setAttribute("aria-pressed", String(i === indice)));
+    };
+    miniaturas.forEach((m, i) => m.addEventListener("click", () => mostrar(i)));
+
+    const grupo = $("#galeria-miniaturas");
+    grupo.replaceChildren(...miniaturas);
+    grupo.hidden = telas.length < 2;
+    mostrar(0);
+  }
+
+  function montarTexto(projeto) {
+    const { resumo, desafio, destaques = [], resultado, situacao } = projeto.detalhes ?? {};
+    const bloco = (titulo, ...conteudo) => criar("section", {}, criar("h3", {}, titulo), ...conteudo);
+    const partes = [criar("p", { class: "detalhes__resumo" }, resumo || projeto.descricao)];
+    if (desafio) partes.push(bloco("O desafio", criar("p", {}, desafio)));
+    if (destaques.length) partes.push(bloco("O que foi feito", criar("ul", { class: "detalhes__lista" }, ...destaques.map((d) => criar("li", {}, d)))));
+    if (resultado) partes.push(bloco("Resultado", criar("p", {}, resultado)));
+    if (situacao) partes.push(bloco("Situação", criar("p", {}, situacao)));
+    partes.push(bloco("Tecnologias", listaTecnologias(projeto.tecnologias)), linksProjeto(projeto));
+    $("#detalhes-texto").replaceChildren(...partes);
+  }
+
+  function abrirDetalhes(projeto) {
+    $("#detalhes-titulo").textContent = projeto.nome;
+    montarGaleria(projeto);
+    montarTexto(projeto);
+    janela.showModal();
+    janela.scrollTop = 0;
+  }
+
+  function montarProjetos() {
+    const lista = $("#lista-projetos");
+    const botao = $("#ver-todos");
+    const cartoes = PROJETOS.map(cartaoProjeto);
+    const extras = cartoes.slice(CONFIG.projetosIniciais);
+    lista.append(...cartoes);
+    extras.forEach((c) => { c.hidden = true; });
+
+    // O botão só aparece quando há projetos escondidos.
+    botao.hidden = extras.length === 0;
+    botao.addEventListener("click", () => {
+      const abrir = botao.getAttribute("aria-expanded") !== "true";
+      extras.forEach((c) => { c.hidden = !abrir; });
+      botao.setAttribute("aria-expanded", String(abrir));
+      $("span", botao).textContent = abrir ? "Ver menos projetos" : "Ver todos os projetos";
+      if (!abrir) $("#projetos").scrollIntoView();
+    });
+
+    $(".detalhes__fechar").addEventListener("click", () => janela.close());
+    janela.addEventListener("click", (e) => { if (e.target === janela) janela.close(); });
+  }
+
+  /* ---------- Habilidades, contatos e currículo ---------- */
+
+  function montarHabilidades() {
+    $("#lista-habilidades").append(...HABILIDADES.map(({ nome, icone: arquivo }) =>
+      criar("li", { class: "cartao habilidade", "data-revelar": "" },
+        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 46, height: 46 }), nome)));
+  }
+
+  function montarRedes() {
+    const { github, linkedin, instagram, email, whatsapp } = CONFIG.contato;
+    const redes = [
+      { nome: "GitHub", simbolo: "github", cheio: true, atributos: github && linkExterno(github) },
+      { nome: "LinkedIn", simbolo: "linkedin", cheio: true, atributos: linkedin && linkExterno(linkedin) },
+      { nome: "Instagram", simbolo: "instagram", cheio: true, atributos: instagram && linkExterno(instagram) },
+      { nome: "E-mail", simbolo: "email", cheio: false, atributos: email && { href: `mailto:${email}` } },
+      { nome: "WhatsApp", simbolo: "whatsapp", cheio: true, atributos: whatsapp && linkExterno(`https://wa.me/${whatsapp.replace(/\D/g, "")}`) },
+    ];
+    $("#redes").append(...redes.map(({ nome, simbolo, cheio, atributos }) => {
+      if (atributos) return criar("li", {}, criar("a", { class: "rede", title: nome, "aria-label": nome, ...atributos }, icone(simbolo, cheio)));
+      const rotulo = `${nome} (em breve)`;
+      const botao = criar("button", { type: "button", class: "rede", title: rotulo, "aria-label": rotulo }, icone(simbolo, cheio));
+      botao.addEventListener("click", () => avisar(`${nome}: contato disponível em breve.`));
+      return criar("li", {}, botao);
+    }));
+  }
+
+  function prepararCurriculo() {
+    const link = $("#curriculo");
+    if (CONFIG.curriculo) {
+      link.href = CONFIG.curriculo;
+      link.setAttribute("download", "Curriculo-Davi-Souza.pdf");
+      ["role", "aria-disabled", "tabindex"].forEach((a) => link.removeAttribute(a));
+      return;
+    }
+    const informar = () => avisar("O currículo em PDF estará disponível em breve.");
+    link.addEventListener("click", informar);
+    link.addEventListener("keydown", (e) => { if (e.key === "Enter") informar(); });
+  }
+
+  /* ---------- Menu e seção ativa ---------- */
+
+  function prepararMenu() {
+    const topo = $("#topo");
+    const menu = $("#menu");
+    const botao = $(".menu-botao");
+    const links = $$("a", menu);
+    const secoes = links.map((a) => $(a.getAttribute("href")));
+
+    const aberto = () => botao.getAttribute("aria-expanded") === "true";
+    const alternar = (abrir) => {
+      menu.classList.toggle("aberto", abrir);
+      botao.setAttribute("aria-expanded", String(abrir));
+      botao.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+    };
+    botao.addEventListener("click", () => alternar(!aberto()));
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) alternar(false); });
+    document.addEventListener("click", (e) => { if (aberto() && !topo.contains(e.target)) alternar(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto()) { alternar(false); botao.focus(); } });
+
+    let agendado = false;
+    const atualizar = () => {
+      agendado = false;
+      topo.classList.toggle("rolou", scrollY > 10);
+      const noFim = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      let atual = noFim ? secoes.length - 1 : 0;
+      if (!noFim) secoes.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.38) atual = i; });
+      links.forEach((a, i) => {
+        a.classList.toggle("ativo", i === atual);
+        if (i === atual) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    };
+    const agendar = () => {
+      if (agendado) return;
+      agendado = true;
+      requestAnimationFrame(atualizar);
+    };
+    addEventListener("scroll", agendar, { passive: true });
+    addEventListener("resize", agendar);
+    atualizar();
+  }
+
+  /* ---------- Formulário ---------- */
+
+  function prepararFormulario() {
+    const form = $("#formulario");
+    const status = $("#status");
+    const enviar = $("button[type=submit]", form);
+    const regras = {
+      nome: (v) => (v.length < 2 ? "Informe seu nome." : ""),
+      email: (v) => {
+        if (!v) return "Informe seu e-mail.";
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Confira o e-mail. Exemplo: nome@provedor.com";
+      },
+      mensagem: (v) => (v.length < 10 ? "Escreva uma mensagem com pelo menos 10 caracteres." : ""),
+    };
+    const campos = Object.keys(regras);
+
+    const validar = (nome) => {
+      const campo = form.elements[nome];
+      const erro = regras[nome](campo.value.trim());
+      $(`#erro-${nome}`).textContent = erro;
+      campo.setAttribute("aria-invalid", String(Boolean(erro)));
+      return !erro;
+    };
+    campos.forEach((nome) => {
+      const campo = form.elements[nome];
+      campo.addEventListener("blur", () => { if (campo.value) validar(nome); });
+      campo.addEventListener("input", () => { if (campo.getAttribute("aria-invalid") === "true") validar(nome); });
+    });
+
+    function avisarSemIntegracao(dados) {
+      status.textContent = "Sua mensagem não foi enviada: o envio pelo site ainda não está ativo. ";
+      if (!CONFIG.contato.email) return;
+      const assunto = encodeURIComponent("Contato pelo portfólio");
+      const corpo = encodeURIComponent(`${dados.mensagem}\n\n${dados.nome}\n${dados.email}`);
+      status.append(criar("a", { href: `mailto:${CONFIG.contato.email}?subject=${assunto}&body=${corpo}` }, "Enviar pelo seu aplicativo de e-mail"));
+    }
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      status.textContent = "";
+      const invalidos = campos.filter((nome) => !validar(nome));
+      if (invalidos.length) {
+        form.elements[invalidos[0]].focus();
+        return;
+      }
+
+      const dados = Object.fromEntries(campos.map((nome) => [nome, form.elements[nome].value.trim()]));
+      if (!CONFIG.formulario.endpoint) {
+        avisarSemIntegracao(dados);
+        return;
+      }
+
+      const rotulo = $("span", enviar);
+      enviar.disabled = true;
+      rotulo.textContent = "Enviando...";
+      try {
+        const resposta = await fetch(CONFIG.formulario.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(dados),
+        });
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        form.reset();
+        status.textContent = "Mensagem enviada. Obrigado pelo contato!";
+      } catch (erro) {
+        console.error("Falha no envio do formulário:", erro);
+        status.textContent = "Não foi possível enviar a mensagem. Verifique sua conexão e tente de novo.";
+      } finally {
+        enviar.disabled = false;
+        rotulo.textContent = "Enviar Mensagem";
+      }
+    });
+  }
+
+  /* ---------- Decoração ---------- */
+
+  function prepararNotebook() {
+    const teclas = Array.from({ length: 56 }, () => criar("i"));
+    ["larga", "", "larga", "espaco", "larga", "", "larga"].forEach((classe) => teclas.push(criar("i", { class: classe })));
+    $("#teclado").append(...teclas);
+    $$(".linha").forEach((linha, i) => linha.style.setProperty("--n", i));
+
+    // O notebook acompanha o ponteiro de leve.
+    if (!matchMedia("(hover: hover)").matches) return;
+    const hero = $(".hero");
+    const note = $(".note");
+    hero.addEventListener("pointermove", (e) => {
+      if (reduzMovimento.matches) return;
+      note.style.setProperty("--rx", ((e.clientX / innerWidth - 0.5) * 9).toFixed(2));
+      note.style.setProperty("--ry", ((0.5 - e.clientY / innerHeight) * 5).toFixed(2));
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => ["--rx", "--ry"].forEach((v) => note.style.removeProperty(v)));
+  }
+
+  function iluminarCartoes() {
+    document.addEventListener("pointermove", (e) => {
+      const cartao = e.target instanceof Element && e.target.closest(".cartao");
+      if (!cartao) return;
+      const area = cartao.getBoundingClientRect();
+      cartao.style.setProperty("--mx", `${e.clientX - area.left}px`);
+      cartao.style.setProperty("--my", `${e.clientY - area.top}px`);
+    }, { passive: true });
+  }
+
+  /* ---------- Início ---------- */
+
+  montarProjetos();
+  montarHabilidades();
+  montarRedes();
+  prepararCurriculo();
+  prepararMenu();
+  prepararFormulario();
+  prepararNotebook();
+  iluminarCartoes();
+  prepararRevelacao();
+  $("#ano").textContent = new Date().getFullYear();
+})();
