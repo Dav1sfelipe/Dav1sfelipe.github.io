@@ -8,7 +8,8 @@ Quase tudo fica em [`js/config.js`](js/config.js).
 
 | O que mudar | Onde |
 | --- | --- |
-| Currículo | Coloque o PDF em `assets/documents/` e preencha `CONFIG.curriculo` com `"assets/documents/curriculo.pdf"` |
+| Currículo | Substitua `assets/documents/curriculo.pdf` (mesmo nome) |
+| Foto | Substitua `assets/images/perfil/davi-souza.webp` (retrato 4:5, ideal 640 x 800 px) |
 | GitHub, LinkedIn, Instagram, e-mail e WhatsApp | `CONFIG.contato` |
 | Envio do formulário | `CONFIG.formulario.endpoint` |
 | Projetos | `PROJETOS` |
@@ -84,7 +85,7 @@ js/script.js       comportamento
 assets/fonts/      Inter e JetBrains Mono
 assets/icons/      logotipos das tecnologias e favicon
 assets/images/     hero/ e projects/
-assets/documents/  lugar do currículo em PDF
+assets/documents/  currículo em PDF
 ```
 
 ## Créditos

@@ -1,1 +1,0 @@
-Coloque aqui o arquivo curriculo.pdf e preencha CONFIG.curriculo em js/config.js.

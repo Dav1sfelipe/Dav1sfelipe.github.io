@@ -7,7 +7,7 @@
 
 const CONFIG = {
   // Coloque o PDF em assets/documents/ e escreva: "assets/documents/curriculo.pdf"
-  curriculo: "",
+  curriculo: "assets/documents/curriculo.pdf",
 
   contato: {
     github: "https://github.com/Dav1sfelipe?tab=repositories",

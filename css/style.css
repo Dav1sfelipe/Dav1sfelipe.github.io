@@ -287,7 +287,14 @@ p { text-wrap: pretty; }
   background: url("../assets/images/hero/circuito.svg") left center / 1440px;
   -webkit-mask: linear-gradient(90deg, transparent 35%, #000); mask: linear-gradient(90deg, transparent 35%, #000);
 }
-.sobre p { max-width: 34rem; }
+.sobre__grade { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 4rem); align-items: center; }
+.sobre__grade .valores { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
+.sobre p { max-width: 40rem; }
+.sobre__foto { position: relative; padding: 3px; border-radius: 22px; background: linear-gradient(150deg, #168BFF, #701AFF 50%, #A020F0); box-shadow: 0 0 46px rgb(112 26 255 / .45); }
+.sobre__foto::before, .sobre__foto::after { content: ""; position: absolute; width: 34px; height: 34px; border: 2px solid #7CC4FF; pointer-events: none; }
+.sobre__foto::before { top: -12px; left: -12px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+.sobre__foto::after { right: -12px; bottom: -12px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; border-color: #C58BFF; }
+.sobre__foto img { width: 100%; height: auto; border-radius: 19px; }
 .sobre p + p { margin-top: 1rem; }
 .valores { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .valor { display: flex; align-items: center; gap: 1.1rem; min-height: 112px; padding: 1.25rem; background: linear-gradient(145deg, rgb(40 34 92 / .88), rgb(14 16 40 / .92)); }
@@ -407,6 +414,7 @@ button.rede { border-style: dashed; border-color: rgb(150 130 220 / .45); }
 
 /* ---------- 13. Responsivo ---------- */
 @media (max-width: 1000px) {
+  .sobre__grade .valores { grid-template-columns: 1fr 1fr; }
   .detalhes__grade { grid-template-columns: 1fr; }
   .hero__grade { grid-template-columns: 1fr; min-height: 0; padding-block: 3rem 3.5rem; gap: 2.5rem; }
   .hero__visual { width: min(100%, 620px); margin: 0 auto; }
@@ -427,6 +435,10 @@ button.rede { border-style: dashed; border-color: rgb(150 130 220 / .45); }
   html:not(.js) .topo__linha { flex-wrap: wrap; padding-block: 1rem; }
   html:not(.js) .menu { position: static; width: 100%; opacity: 1; visibility: visible; transform: none; }
 }
+@media (max-width: 720px) {
+  .sobre__grade { grid-template-columns: 1fr; }
+  .sobre__foto { width: min(240px, 70%); }
+}
 @media (max-width: 640px) {
   .detalhes__topo { padding-left: 1.1rem; }
   .detalhes__grade { padding: 1.1rem; }
@@ -442,7 +454,7 @@ button.rede { border-style: dashed; border-color: rgb(150 130 220 / .45); }
   .rodape__linha p { grid-row: 2; grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
-  .valores { grid-template-columns: 1fr; gap: .8rem; }
+  .valores, .sobre__grade .valores { grid-template-columns: 1fr; gap: .8rem; }
   .valor { min-height: 84px; }
   .secao__topo .botao { width: 100%; }
 }
