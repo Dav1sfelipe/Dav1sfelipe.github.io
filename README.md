@@ -70,6 +70,8 @@ O site está preparado para o endereço `https://dav1sfelipe.github.io/`. Para i
 
 Se usar outro nome de repositório ou um domínio próprio, troque o endereço em `index.html` (canonical, og:url e og:image), `robots.txt` e `sitemap.xml`.
 
+Ao mudar algo em `css/` ou `js/`, troque também o número depois de `?v=` nas 3 linhas do topo de `index.html` (use a data, por exemplo). Assim o navegador dos visitantes baixa os arquivos novos.
+
 Depois de publicar:
 - Teste a prévia do link no [Post Inspector do LinkedIn](https://www.linkedin.com/post-inspector/).
 - Cadastre o site no [Google Search Console](https://search.google.com/search-console) e envie o `sitemap.xml`.
