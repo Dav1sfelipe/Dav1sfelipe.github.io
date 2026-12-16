@@ -380,22 +380,231 @@
 
   /* ---------- Decoração ---------- */
 
+  // Exemplos da tela do notebook. "k:", "v:", "f:", "s:" e "c:" definem a cor do trecho.
+  const EXEMPLOS = {
+    html: { arquivo: "index.html", linhas: [
+      ["c:<!-- página inicial -->"],
+      ["k:<main>"],
+      ["  ", "k:<h1>", "Davi Souza", "k:</h1>"],
+      ["  ", "k:<p>", "Desenvolvedor Web", "k:</p>"],
+      ["  ", "k:<a ", "v:href", "=", "s:\"#projetos\"", "k:>"],
+      ["    Ver projetos"],
+      ["  ", "k:</a>"],
+      ["k:</main>"],
+    ] },
+    css: { arquivo: "style.css", linhas: [
+      ["c:/* brilho neon */"],
+      ["f:.notebook", " {"],
+      ["  ", "v:transform", ": ", "k:rotateY", "(-30deg);"],
+      ["  ", "v:box-shadow", ": 0 0 60px ", "s:#701AFF", ";"],
+      ["}"],
+      [""],
+      ["f:.notebook", "k::hover", " {"],
+      ["  ", "v:cursor", ": ", "s:grab", ";"],
+      ["}"],
+    ] },
+    js: { arquivo: "catalogo.js", linhas: [
+      ["c:// pedido pelo WhatsApp"],
+      ["k:function ", "f:pedir", "(", "v:produto", ") {"],
+      ["  ", "k:const ", "v:texto", " ="],
+      ["    ", "s:`Quero: ${produto.nome}`", ";"],
+      ["  ", "f:abrirWhatsApp", "(texto);"],
+      ["}"],
+      [""],
+      ["produtos.", "f:forEach", "(mostrar);"],
+    ] },
+    react: { arquivo: "Projeto.jsx", linhas: [
+      ["c:// um cartão de projeto"],
+      ["k:function ", "f:Projeto", "({ ", "v:nome", ", ", "v:foto", " }) {"],
+      ["  ", "k:return", " ("],
+      ["    ", "k:<article>"],
+      ["      ", "k:<img ", "v:src", "={foto} ", "k:/>"],
+      ["      ", "k:<h3>", "{nome}", "k:</h3>"],
+      ["    ", "k:</article>"],
+      ["  );"],
+      ["}"],
+    ] },
+    java: { arquivo: "Agenda.java", linhas: [
+      ["c:// sem horário duplicado"],
+      ["v:@PostMapping", "(", "s:\"/agenda\"", ")"],
+      ["k:Agendamento ", "f:criar", "(Pedido ", "v:pedido", ") {"],
+      ["  ", "k:if", " (agenda.", "f:ocupada", "(pedido))"],
+      ["    ", "k:throw new ", "f:HorarioOcupado", "();"],
+      ["  ", "k:return", " agenda.", "f:salvar", "(pedido);"],
+      ["}"],
+    ] },
+  };
+
   function prepararNotebook() {
     const teclas = Array.from({ length: 56 }, () => criar("i"));
     ["larga", "", "larga", "espaco", "larga", "", "larga"].forEach((classe) => teclas.push(criar("i", { class: classe })));
     $("#teclado").append(...teclas);
     $$(".linha").forEach((linha, i) => linha.style.setProperty("--n", i));
 
-    // O notebook acompanha o ponteiro de leve.
-    if (!matchMedia("(hover: hover)").matches) return;
+    const empurrar = moverNotebook();
+    prepararExemplos(teclas, empurrar);
+  }
+
+  /* Movimento: uma mola leva a posição atual até o alvo. Só "transform" muda, um
+     quadro por vez, e o laço para quando tudo assenta ou o hero sai da tela. */
+  function moverNotebook() {
     const hero = $(".hero");
-    const note = $(".note");
+    const cena = $("#cena");
+    const note = $("#note");
+    const reflexo = $(".editor__reflexo");
+    // Cada camada anda uma distância diferente: dá profundidade à cena.
+    const camadas = [
+      ...$$(".flut", cena).map((el, i) => [el, [26, 34, 22, 38, 30, 24][i]]),
+      ...$$(".simbolo", cena).map((el) => [el, -16]),
+      [$(".trilhas", cena), -9],
+      [$(".brilho", cena), 14],
+    ];
+    const limitar = (v, max) => Math.max(-max, Math.min(max, v));
+    const eixo = () => ({ atual: 0, alvo: 0, vel: 0 });
+    const x = eixo();
+    const y = eixo();
+    let ponteiro = { x: 0, y: 0 };
+    let arraste = null;
+    let quadro = 0;
+    let anterior = 0;
+    let visivel = true;
+    let escala = 1; // em telas pequenas, os ícones andam menos
+
+    const passo = (e, dt) => {
+      e.vel += ((e.alvo - e.atual) * 95 - e.vel * 13) * dt;
+      e.atual += e.vel * dt;
+    };
+    const desenhar = () => {
+      note.style.transform = `rotateX(${(-24 + y.atual).toFixed(3)}deg) rotateY(${(-30 + x.atual).toFixed(3)}deg)`;
+      reflexo.style.transform = `translate3d(${(x.atual * 1.6).toFixed(2)}%, 0, 0)`;
+      const px = limitar(x.atual / 18, 1) * escala;
+      const py = limitar(-y.atual / 18, 1) * escala;
+      camadas.forEach(([el, d]) => { el.style.transform = `translate3d(${(px * d).toFixed(2)}px, ${(py * d).toFixed(2)}px, 0)`; });
+    };
+    const animar = (agora) => {
+      let dt = Math.min((agora - anterior) / 1000, 0.05);
+      anterior = agora;
+      for (; dt > 0; dt -= 0.008) { const p = Math.min(dt, 0.008); passo(x, p); passo(y, p); }
+      desenhar();
+      const parado = [x, y].every((e) => Math.abs(e.vel) < 0.02 && Math.abs(e.alvo - e.atual) < 0.01);
+      quadro = parado || !visivel ? 0 : requestAnimationFrame(animar);
+    };
+    const acordar = () => {
+      if (quadro || !visivel || reduzMovimento.matches) return;
+      anterior = performance.now();
+      quadro = requestAnimationFrame(animar);
+    };
+    const mirar = () => {
+      x.alvo = limitar(ponteiro.x * 26 + (arraste ? arraste.dx * 0.22 : 0), 46);
+      y.alvo = limitar(ponteiro.y * -15 + (arraste ? arraste.dy * -0.14 : 0), 17);
+      acordar();
+    };
+
     hero.addEventListener("pointermove", (e) => {
-      if (reduzMovimento.matches) return;
-      note.style.setProperty("--rx", ((e.clientX / innerWidth - 0.5) * 9).toFixed(2));
-      note.style.setProperty("--ry", ((0.5 - e.clientY / innerHeight) * 5).toFixed(2));
+      if (e.pointerType === "mouse" && !arraste) {
+        ponteiro = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 };
+        mirar();
+      }
     }, { passive: true });
-    hero.addEventListener("pointerleave", () => ["--rx", "--ry"].forEach((v) => note.style.removeProperty(v)));
+    hero.addEventListener("pointerleave", () => { if (!arraste) { ponteiro = { x: 0, y: 0 }; mirar(); } });
+
+    // Arrastar gira o notebook. No toque, "touch-action: pan-y" mantém a rolagem vertical.
+    cena.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button") || reduzMovimento.matches) return;
+      arraste = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+      cena.setPointerCapture(e.pointerId);
+      cena.classList.add("arrastando");
+    });
+    cena.addEventListener("pointermove", (e) => {
+      if (!arraste) return;
+      arraste.dx = e.clientX - arraste.x;
+      arraste.dy = e.clientY - arraste.y;
+      mirar();
+    });
+    const soltar = (e) => {
+      if (!arraste) return;
+      arraste = null;
+      cena.classList.remove("arrastando");
+      ponteiro = e.pointerType === "mouse" ? { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 } : { x: 0, y: 0 };
+      mirar();
+    };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((tipo) => cena.addEventListener(tipo, soltar));
+
+    new ResizeObserver(([{ contentRect }]) => { escala = contentRect.width / 620; }).observe(cena);
+
+    new IntersectionObserver(([{ isIntersecting }]) => {
+      visivel = isIntersecting;
+      hero.classList.toggle("pausado", !visivel);
+      acordar();
+    }).observe(hero);
+
+    return (forcaX, forcaY) => { x.vel += forcaX; y.vel += forcaY; acordar(); };
+  }
+
+  function prepararExemplos(teclas, empurrar) {
+    const codigo = $(".editor__codigo");
+    const inicial = [...codigo.childNodes];
+    const [aba, outraAba] = $$(".editor__barra b");
+    const botoes = $$("[data-codigo]");
+    const cena = $("#cena");
+    let quadro = 0;
+
+    function digitar(linhas) {
+      const trechos = [];
+      const cursor = criar("span", { class: "cursor" });
+      codigo.replaceChildren(...linhas.map((linha) => criar("span", { class: "linha linha--pronta" }, ...linha.map((parte) => {
+        const [, cor, texto] = parte.match(/^(?:([ckvfs]):)?([\s\S]*)$/);
+        const trecho = criar("span", cor ? { class: `cod-${cor}` } : {});
+        trechos.push({ trecho, texto });
+        return trecho;
+      }))));
+
+      if (reduzMovimento.matches) {
+        trechos.forEach(({ trecho, texto }) => { trecho.textContent = texto; });
+        trechos.at(-1).trecho.after(cursor);
+        return;
+      }
+      const inicio = performance.now();
+      let atual = 0;
+      let antes = 0; // caracteres dos trechos já completos
+      let tecla;
+      let ultimaTecla = 0;
+      const escrever = (agora) => {
+        const total = Math.floor((agora - inicio) * 0.16);
+        while (atual < trechos.length && total >= antes + trechos[atual].texto.length) {
+          trechos[atual].trecho.textContent = trechos[atual].texto;
+          antes += trechos[atual].texto.length;
+          atual += 1;
+        }
+        const fim = atual >= trechos.length;
+        if (!fim) trechos[atual].trecho.textContent = trechos[atual].texto.slice(0, total - antes);
+        (fim ? trechos.at(-1) : trechos[atual]).trecho.after(cursor);
+        if (fim || agora - ultimaTecla > 70) {
+          tecla?.classList.remove("acesa");
+          ultimaTecla = agora;
+          tecla = fim ? null : teclas[Math.floor(Math.random() * teclas.length)];
+          tecla?.classList.add("acesa");
+        }
+        if (!fim) quadro = requestAnimationFrame(escrever);
+      };
+      quadro = requestAnimationFrame(escrever);
+    }
+
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      const exemplo = EXEMPLOS[botao.dataset.codigo];
+      cancelAnimationFrame(quadro);
+      teclas.forEach((t) => t.classList.remove("acesa"));
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      aba.textContent = exemplo?.arquivo ?? "portfolio.js";
+      outraAba.textContent = exemplo ? "portfolio.js" : "style.css";
+      if (exemplo) digitar(exemplo.linhas);
+      else codigo.replaceChildren(...inicial);
+
+      // O notebook dá um leve impulso na direção do ícone escolhido.
+      const a = botao.getBoundingClientRect();
+      const b = cena.getBoundingClientRect();
+      empurrar((a.left + a.width / 2 < b.left + b.width / 2 ? -1 : 1) * 95, (a.top < b.top + b.height / 2 ? 1 : -1) * 45);
+    }));
   }
 
   function iluminarCartoes() {

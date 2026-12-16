@@ -25,12 +25,12 @@
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ao publicar mudanças em css/ ou js/, troque o número depois de ?v= nas 3 linhas. Sem isso, o navegador pode usar arquivos antigos. -->
-  <link rel="stylesheet" href="css/style.css?v=20261216">
+  <link rel="stylesheet" href="css/style.css?v=20261216-2">
 
   <!-- Marca que há JavaScript: sem ele, todo o conteúdo continua visível. -->
   <script>document.documentElement.classList.add('js');</script>
-  <script src="js/config.js?v=20261216" defer></script>
-  <script src="js/script.js?v=20261216" defer></script>
+  <script src="js/config.js?v=20261216-2" defer></script>
+  <script src="js/script.js?v=20261216-2" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -108,18 +108,18 @@
           </div>
         </div>
 
-        <div class="hero__visual" role="img" aria-label="Notebook com código na tela, cercado por símbolos de HTML5, CSS3, JavaScript, React e Java">
-          <div class="cena" aria-hidden="true">
-            <svg class="trilhas" viewBox="0 0 620 540" fill="none">
+        <div class="hero__visual" role="group" aria-label="Notebook interativo: escolha uma tecnologia para ver um exemplo de código">
+          <div class="cena" id="cena">
+            <svg class="trilhas" aria-hidden="true" viewBox="0 0 620 540" fill="none">
               <g class="trilhas__base"><path d="M0 92h70l38 38h70"/><path d="M620 196h-52l-34-34"/><path d="M20 452h84l40-40h60"/><path d="M620 470h-84l-34 34H380"/><path d="M300 0v30l34 34h90"/></g>
               <g class="trilhas__pulso"><path pathLength="100" d="M0 92h70l38 38h70"/><path pathLength="100" d="M20 452h84l40-40h60"/><path pathLength="100" d="M620 470h-84l-34 34H380"/><path pathLength="100" d="M300 0v30l34 34h90"/></g>
             </svg>
-            <div class="brilho"></div>
-            <div class="note">
+            <div class="brilho" aria-hidden="true"></div>
+            <div class="note" id="note" aria-hidden="true">
               <div class="note__tampa">
                 <div class="note__costas"></div>
                 <div class="note__tela">
-                  <div class="editor">
+                  <div class="editor"><div class="editor__reflexo"></div>
                     <div class="editor__barra"><i></i><i></i><i></i><b>portfolio.js</b><b>style.css</b></div>
                     <div class="editor__corpo">
                       <div class="editor__lateral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -136,14 +136,15 @@
                 <div class="note__lado note__lado--d"></div>
               </div>
             </div>
-            <div class="flut flut--codigo"><svg class="icone"><use href="#i-codigo"/></svg></div>
-            <div class="flut flut--html"><img src="assets/icons/html5.svg" alt="" width="40" height="40"></div>
-            <div class="flut flut--js"><img src="assets/icons/javascript.svg" alt="" width="40" height="40"></div>
-            <div class="flut flut--css"><img src="assets/icons/css3.svg" alt="" width="40" height="40"></div>
-            <div class="flut flut--react"><img src="assets/icons/react.svg" alt="" width="40" height="40"></div>
-            <div class="flut flut--java"><img src="assets/icons/java.svg" alt="" width="40" height="40"></div>
-            <span class="simbolo simbolo--1">{ }</span><span class="simbolo simbolo--2">[ ]</span><span class="simbolo simbolo--3">//</span>
+            <button type="button" class="flut flut--codigo" data-codigo="inicio" aria-label="Voltar ao código inicial" aria-pressed="true"><svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg></button>
+            <button type="button" class="flut flut--html" data-codigo="html" aria-label="Ver exemplo em HTML" aria-pressed="false"><img src="assets/icons/html5.svg" alt="" width="40" height="40" draggable="false"></button>
+            <button type="button" class="flut flut--js" data-codigo="js" aria-label="Ver exemplo em JavaScript" aria-pressed="false"><img src="assets/icons/javascript.svg" alt="" width="40" height="40" draggable="false"></button>
+            <button type="button" class="flut flut--css" data-codigo="css" aria-label="Ver exemplo em CSS" aria-pressed="false"><img src="assets/icons/css3.svg" alt="" width="40" height="40" draggable="false"></button>
+            <button type="button" class="flut flut--react" data-codigo="react" aria-label="Ver exemplo em React" aria-pressed="false"><img src="assets/icons/react.svg" alt="" width="40" height="40" draggable="false"></button>
+            <button type="button" class="flut flut--java" data-codigo="java" aria-label="Ver exemplo em Java" aria-pressed="false"><img src="assets/icons/java.svg" alt="" width="40" height="40" draggable="false"></button>
+            <span class="simbolo simbolo--1" aria-hidden="true">{ }</span><span class="simbolo simbolo--2" aria-hidden="true">[ ]</span><span class="simbolo simbolo--3" aria-hidden="true">//</span>
           </div>
+          <p class="hero__dica">Arraste o notebook e toque nos ícones</p>
         </div>
       </div>
     </section>
