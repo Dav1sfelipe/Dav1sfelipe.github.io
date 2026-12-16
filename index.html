@@ -155,14 +155,19 @@
         </figure>
         <div data-revelar>
           <h2 id="titulo-sobre">Sobre <em>Mim</em></h2>
-          <p>Sou um desenvolvedor web em constante evolução, buscando aprender e aplicar novas tecnologias para criar projetos eficientes, modernos e acessíveis.</p>
-          <p>Tenho interesse em desenvolvimento de sites, aplicações web, programação e análise de dados, sempre buscando entregar qualidade, organização e boas experiências aos usuários.</p>
+          <p class="sobre__destaque">Crio sites e sistemas para pequenos negócios, do layout à publicação.</p>
+          <p>Já desenvolvi projetos para um estúdio de unhas, uma clínica odontológica e uma marca de velas artesanais. Em todos, o objetivo é o mesmo: uma página bonita, fácil de usar e que leve o cliente até o contato.</p>
+          <dl class="ficha">
+            <div><dt>Formação</dt><dd>Análise e Desenvolvimento de Sistemas<small>Centro Universitário Braz Cubas, conclusão em 2025</small></dd></div>
+            <div><dt>Idiomas</dt><dd>Inglês e espanhol<small>Nível intermediário</small></dd></div>
+            <div><dt>Local</dt><dd>Poá, São Paulo</dd></div>
+          </dl>
         </div>
         <ul class="valores">
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg><h3>Desenvolvimento Web</h3></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-grafico"/></svg><h3>Análise de Dados</h3></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-ideia"/></svg><h3>Soluções Criativas</h3></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-qualidade"/></svg><h3>Compromisso com a Qualidade</h3></li>
+          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg><div><h3>Desenvolvimento Web</h3><p>Sites e sistemas que funcionam no celular e no computador.</p></div></li>
+          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-grafico"/></svg><div><h3>Análise de Dados</h3><p>Estudos em Python e Power BI para organizar e ler informações.</p></div></li>
+          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-ideia"/></svg><div><h3>Soluções Criativas</h3><p>Um visual pensado para a identidade de cada marca.</p></div></li>
+          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-qualidade"/></svg><div><h3>Compromisso com a Qualidade</h3><p>Código organizado, acessível e fácil de atualizar.</p></div></li>
         </ul>
       </div>
     </section>
@@ -184,12 +189,17 @@
 
     <!-- ============ 5. HABILIDADES (geradas a partir de js/config.js) ============ -->
     <section class="secao habilidades" id="habilidades" aria-labelledby="titulo-habilidades">
-      <div class="container duas-colunas duas-colunas--estreita">
-        <div data-revelar>
-          <h2 id="titulo-habilidades">Minhas <em>Habilidades</em></h2>
-          <p>Tecnologias e ferramentas que utilizo para desenvolver meus projetos.</p>
+      <div class="container">
+        <div class="secao__topo" data-revelar>
+          <div>
+            <h2 id="titulo-habilidades">Minhas <em>Habilidades</em></h2>
+            <p>Escolha uma tecnologia para ver como e onde eu a utilizo.</p>
+          </div>
         </div>
-        <ul class="habilidades__lista" id="lista-habilidades"></ul>
+        <div class="habilidades__grade">
+          <ul class="habilidades__lista" id="lista-habilidades"></ul>
+          <div class="cartao painel" id="painel-habilidade" role="region" aria-label="Detalhes da habilidade" aria-live="polite" data-revelar></div>
+        </div>
       </div>
     </section>
 
@@ -217,7 +227,9 @@
             <textarea id="mensagem" name="mensagem" rows="5" maxlength="2000" required aria-describedby="erro-mensagem"></textarea>
             <p class="campo__erro" id="erro-mensagem"></p>
           </div>
-          <button class="botao botao--cheio campo--largo" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-enviar"/></svg><span>Enviar Mensagem</span></button>
+          <div class="formulario__acoes campo--largo" id="acoes-formulario">
+            <button class="botao botao--cheio" type="submit"><svg class="icone" aria-hidden="true"><use href="#i-enviar"/></svg><span>Enviar Mensagem</span></button>
+          </div>
           <p class="formulario__status campo--largo" id="status" role="status"></p>
         </form>
       </div>

@@ -19,7 +19,7 @@ const CONFIG = {
 
   formulario: {
     // Endereço que recebe a mensagem por POST em JSON (Formspree, backend próprio etc.).
-    // Vazio: o formulário valida os campos e avisa que o envio não está ativo.
+    // Vazio: o formulário abre o WhatsApp ou o e-mail do visitante com a mensagem pronta.
     endpoint: "",
   },
 
@@ -119,15 +119,31 @@ const PROJETOS = [
 ];
 
 // icone: arquivo em assets/icons/
+/* Ao clicar em uma habilidade, o painel mostra o texto, os projetos e os cursos.
+   tecnologia: nome usado em PROJETOS.tecnologias. Os projetos são encontrados por ele.
+   todosProjetos: true lista todos os projetos (Git e GitHub)
+   cursos: opcional, para o que ainda não aparece em um projeto */
 const HABILIDADES = [
-  { nome: "HTML5", icone: "html5.svg" },
-  { nome: "CSS3", icone: "css3.svg" },
-  { nome: "JavaScript", icone: "javascript.svg" },
-  { nome: "React", icone: "react.svg" },
-  { nome: "Java", icone: "java.svg" },
-  { nome: "Git", icone: "git.svg" },
-  { nome: "GitHub", icone: "github.svg" },
-  { nome: "PostgreSQL", icone: "postgresql.svg" },
-  { nome: "Python", icone: "python.svg" },
-  { nome: "Power BI", icone: "powerbi.svg" },
+  { nome: "HTML5", icone: "html5.svg", area: "Front-end", tecnologia: "HTML",
+    texto: "Estruturo páginas com marcação semântica, que funcionam bem em buscadores e leitores de tela. Este portfólio também é feito assim." },
+  { nome: "CSS3", icone: "css3.svg", area: "Front-end", tecnologia: "CSS",
+    texto: "Crio layouts responsivos e animações sem depender de bibliotecas. O notebook em 3D no início desta página é só CSS." },
+  { nome: "JavaScript", icone: "javascript.svg", area: "Front-end", tecnologia: "JavaScript",
+    texto: "Uso para dar vida às páginas: catálogos, carrosséis, filtros e mensagens prontas para o WhatsApp. No servidor, trabalho com Node.js." },
+  { nome: "React", icone: "react.svg", area: "Front-end", tecnologia: "React",
+    texto: "Construo interfaces maiores em componentes, com TypeScript, como sites com painel administrativo." },
+  { nome: "Java", icone: "java.svg", area: "Back-end", tecnologia: "Java",
+    texto: "Desenvolvo a parte do servidor com Spring Boot: regras de negócio, login e acesso ao banco de dados." },
+  { nome: "Git", icone: "git.svg", area: "Ferramentas", todosProjetos: true,
+    texto: "Registro cada etapa do código, o que permite revisar mudanças e voltar atrás com segurança." },
+  { nome: "GitHub", icone: "github.svg", area: "Ferramentas", todosProjetos: true,
+    texto: "Guardo meus projetos e publico sites pelo GitHub Pages, incluindo este portfólio." },
+  { nome: "PostgreSQL", icone: "postgresql.svg", area: "Banco de dados", tecnologia: "PostgreSQL",
+    texto: "Modelo os dados e uso regras do próprio banco, como a que impede dois atendimentos no mesmo horário." },
+  { nome: "Python", icone: "python.svg", area: "Programação e dados",
+    texto: "Estudo Python com foco em estruturas de dados e orientação a objetos.",
+    cursos: ["Desenvolvendo um Projeto Completo Python com Estruturas de Dados", "Desenvolvimento Orientado a Objetos com Python"] },
+  { nome: "Power BI", icone: "powerbi.svg", area: "Análise de dados",
+    texto: "Estudo a criação de painéis para transformar dados em informação fácil de ler.",
+    cursos: ["Análise de Dados no Power BI"] },
 ];

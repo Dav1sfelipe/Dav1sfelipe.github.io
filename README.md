@@ -13,7 +13,8 @@ Quase tudo fica em [`js/config.js`](js/config.js).
 | GitHub, LinkedIn, Instagram, e-mail e WhatsApp | `CONFIG.contato` |
 | Envio do formulário | `CONFIG.formulario.endpoint` |
 | Projetos | `PROJETOS` |
-| Habilidades | `HABILIDADES` (ícones em `assets/icons/`) |
+| Habilidades | `HABILIDADES` (ícones em `assets/icons/`). Cada uma tem `area`, `texto`, `tecnologia` (liga aos projetos) e `cursos` |
+| Textos de Sobre Mim | Seção `#sobre` em `index.html` |
 | Textos das seções | `index.html` |
 | Cores | Variáveis no início de `css/style.css` |
 
@@ -48,7 +49,7 @@ Para usar uma ilustração no lugar da captura real, marque `imagemIlustrativa: 
 
 ## Ativar o formulário
 
-O formulário valida os campos, mas não envia nada enquanto `endpoint` estiver vazio. Nesse caso, ele avisa o visitante que a mensagem não foi enviada.
+Enquanto `endpoint` estiver vazio, o formulário valida os campos e abre o WhatsApp ou o e-mail do visitante com a mensagem pronta. O visitante confirma o envio por lá.
 
 Preencha `endpoint` com um endereço que aceite `POST` em JSON, como um formulário do Formspree ou um backend próprio. O site envia `{ nome, email, mensagem }` e considera qualquer resposta 2xx como sucesso.
 

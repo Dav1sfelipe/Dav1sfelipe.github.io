@@ -163,9 +163,47 @@
   /* ---------- Habilidades, contatos e currículo ---------- */
 
   function montarHabilidades() {
-    $("#lista-habilidades").append(...HABILIDADES.map(({ nome, icone: arquivo }) =>
-      criar("li", { class: "cartao habilidade", "data-revelar": "" },
-        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 46, height: 46 }), nome)));
+    const painel = $("#painel-habilidade");
+    const botoes = HABILIDADES.map(({ nome, icone: arquivo }) =>
+      criar("button", { type: "button", class: "cartao habilidade", "aria-controls": "painel-habilidade" },
+        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 46, height: 46 }), criar("span", {}, nome)));
+
+    const mostrar = (indice) => {
+      botoes.forEach((b, i) => b.setAttribute("aria-pressed", String(i === indice)));
+      painel.replaceChildren(conteudoHabilidade(HABILIDADES[indice]));
+    };
+    botoes.forEach((botao, i) => botao.addEventListener("click", () => {
+      mostrar(i);
+      // No celular o painel fica abaixo da lista: rola só o necessário para ele aparecer.
+      painel.scrollIntoView({ block: "nearest" });
+    }));
+
+    $("#lista-habilidades").append(...botoes.map((b) => criar("li", { "data-revelar": "" }, b)));
+    mostrar(0);
+  }
+
+  function conteudoHabilidade({ nome, icone: arquivo, area, texto, tecnologia, todosProjetos, cursos = [] }) {
+    const projetos = PROJETOS.filter((p) => todosProjetos || p.tecnologias.includes(tecnologia));
+    const conteudo = criar("div", { class: "painel__conteudo" },
+      criar("div", { class: "painel__topo" },
+        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 54, height: 54 }),
+        criar("div", {}, criar("h3", {}, nome), criar("p", {}, area))),
+      criar("p", {}, texto));
+
+    if (projetos.length) {
+      conteudo.append(criar("h4", {}, "Projetos em que usei"),
+        criar("ul", { class: "painel__projetos" }, ...projetos.map((projeto) => {
+          const botao = criar("button", { type: "button", "aria-label": `Ver detalhes de ${projeto.nome}` },
+            criar("img", { src: projeto.imagem, alt: "", width: 64, height: 40 }), criar("span", {}, projeto.nome), icone("seta"));
+          botao.addEventListener("click", () => abrirDetalhes(projeto));
+          return criar("li", {}, botao);
+        })));
+    }
+    if (cursos.length) {
+      conteudo.append(criar("h4", {}, cursos.length > 1 ? "Cursos" : "Curso"),
+        criar("ul", { class: "detalhes__lista" }, ...cursos.map((c) => criar("li", {}, c))));
+    }
+    return conteudo;
   }
 
   function montarRedes() {
@@ -178,9 +216,9 @@
       { nome: "WhatsApp", simbolo: "whatsapp", cheio: true, atributos: whatsapp && linkExterno(`https://wa.me/${whatsapp.replace(/\D/g, "")}`) },
     ];
     $("#redes").append(...redes.map(({ nome, simbolo, cheio, atributos }) => {
-      if (atributos) return criar("li", {}, criar("a", { class: "rede", title: nome, "aria-label": nome, ...atributos }, icone(simbolo, cheio)));
+      if (atributos) return criar("li", {}, criar("a", { class: "rede", ...atributos }, icone(simbolo, cheio), nome));
       const rotulo = `${nome} (em breve)`;
-      const botao = criar("button", { type: "button", class: "rede", title: rotulo, "aria-label": rotulo }, icone(simbolo, cheio));
+      const botao = criar("button", { type: "button", class: "rede", "aria-label": rotulo }, icone(simbolo, cheio), nome);
       botao.addEventListener("click", () => avisar(`${nome}: contato disponível em breve.`));
       return criar("li", {}, botao);
     }));
@@ -248,6 +286,8 @@
     const form = $("#formulario");
     const status = $("#status");
     const enviar = $("button[type=submit]", form);
+    const { email, whatsapp } = CONFIG.contato;
+    const semServidor = !CONFIG.formulario.endpoint;
     const regras = {
       nome: (v) => (v.length < 2 ? "Informe seu nome." : ""),
       email: (v) => {
@@ -271,12 +311,34 @@
       campo.addEventListener("input", () => { if (campo.getAttribute("aria-invalid") === "true") validar(nome); });
     });
 
-    function avisarSemIntegracao(dados) {
-      status.textContent = "Sua mensagem não foi enviada: o envio pelo site ainda não está ativo. ";
-      if (!CONFIG.contato.email) return;
-      const assunto = encodeURIComponent("Contato pelo portfólio");
-      const corpo = encodeURIComponent(`${dados.mensagem}\n\n${dados.nome}\n${dados.email}`);
-      status.append(criar("a", { href: `mailto:${CONFIG.contato.email}?subject=${assunto}&body=${corpo}` }, "Enviar pelo seu aplicativo de e-mail"));
+    // Sem servidor de envio, a mensagem segue pelo WhatsApp ou e-mail do visitante.
+    const canais = {
+      whatsapp: {
+        nome: "WhatsApp",
+        endereco: ({ nome, email: remetente, mensagem }) =>
+          `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá, Davi! Meu nome é ${nome}.\n\n${mensagem}\n\nMeu e-mail: ${remetente}`)}`,
+      },
+      email: {
+        nome: "aplicativo de e-mail",
+        endereco: ({ nome, email: remetente, mensagem }) =>
+          `mailto:${email}?subject=${encodeURIComponent(`Contato pelo portfólio: ${nome}`)}&body=${encodeURIComponent(`${mensagem}\n\n${nome}\n${remetente}`)}`,
+      },
+    };
+    if (semServidor) {
+      enviar.value = whatsapp ? "whatsapp" : "email";
+      enviar.replaceChildren(icone(enviar.value, Boolean(whatsapp)), criar("span", {}, whatsapp ? "Enviar pelo WhatsApp" : "Enviar por e-mail"));
+      if (whatsapp && email) {
+        enviar.after(criar("button", { type: "submit", value: "email", class: "botao botao--contorno" }, icone("email"), criar("span", {}, "Enviar por e-mail")));
+      }
+    }
+
+    function abrirCanal(canal, dados) {
+      const { nome, endereco } = canais[canal];
+      const url = endereco(dados);
+      if (canal === "email") location.href = url;
+      else window.open(url, "_blank", "noopener");
+      status.replaceChildren(`Sua mensagem está pronta no ${nome}. Confirme o envio por lá. `,
+        criar("a", canal === "email" ? { href: url } : linkExterno(url), "Não abriu? Clique aqui."));
     }
 
     form.addEventListener("submit", async (evento) => {
@@ -289,8 +351,8 @@
       }
 
       const dados = Object.fromEntries(campos.map((nome) => [nome, form.elements[nome].value.trim()]));
-      if (!CONFIG.formulario.endpoint) {
-        avisarSemIntegracao(dados);
+      if (semServidor) {
+        abrirCanal(evento.submitter?.value || enviar.value, dados);
         return;
       }
 
