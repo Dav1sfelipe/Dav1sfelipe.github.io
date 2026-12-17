@@ -12,7 +12,7 @@ const CONFIG = {
   contato: {
     github: "https://github.com/Dav1sfelipe?tab=repositories",
     linkedin: "https://www.linkedin.com/in/davi-felipe-7049bb326/",
-    instagram: "https://www.instagram.com/d_felpzz/",
+    instagram: "https://www.instagram.com/davifelipe.dev/",
     email: "dvsfelip@gmail.com",
     whatsapp: "5511949415229", // só números, com país e DDD
   },
