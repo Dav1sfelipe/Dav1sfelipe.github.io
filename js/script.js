@@ -73,23 +73,33 @@
   const listaTecnologias = (tecnologias) =>
     criar("ul", { class: "projeto__techs", "aria-label": "Tecnologias" }, ...tecnologias.map((t) => criar("li", {}, t)));
 
+  // Cada projeto é um pequeno caso: telas grandes, o que o site faz e os links.
   function cartaoProjeto(projeto) {
+    const { resumo, destaques = [], situacao, telas = [] } = projeto.detalhes ?? {};
     const imagem = criar("button", { type: "button", class: "projeto__imagem", "aria-label": `Ver telas de ${projeto.nome}` },
       criar("img", { src: projeto.imagem, alt: "", width: 1200, height: 750, loading: "lazy" }),
-      criar("span", { class: "projeto__ampliar" }, icone("ampliar")));
+      criar("span", { class: "projeto__ampliar" }, icone("ampliar"), "Ver telas"));
     if (projeto.imagemIlustrativa) imagem.append(criar("span", { class: "projeto__selo" }, "Imagem ilustrativa"));
+    imagem.addEventListener("click", () => abrirDetalhes(projeto));
 
-    const botao = criar("button", { type: "button", class: "botao botao--cheio", "aria-label": `Ver detalhes de ${projeto.nome}` }, "Ver detalhes", icone("seta"));
-    [imagem, botao].forEach((el) => el.addEventListener("click", () => abrirDetalhes(projeto)));
+    const visual = criar("div", { class: "projeto__visual" }, imagem);
+    const celular = telas.find((t) => t.celular);
+    if (celular) visual.append(criar("div", { class: "celular projeto__celular", "aria-hidden": "true" }, criar("img", { src: celular.imagem, alt: "", width: 585, height: 1200, loading: "lazy" })));
+
+    const texto = criar("div", { class: "projeto__texto" });
+    if (projeto.tipo) texto.append(criar("p", { class: "etiqueta" }, projeto.tipo));
+    texto.append(criar("h3", {}, projeto.nome), criar("p", {}, resumo || projeto.descricao));
+    if (destaques.length) texto.append(criar("ul", { class: "detalhes__lista" }, ...destaques.map((d) => criar("li", {}, d))));
+    if (situacao) texto.append(criar("p", { class: "projeto__situacao" }, situacao));
+    texto.append(criar("p", { class: "projeto__feito" }, `Feito com ${projeto.tecnologias.join(", ")}.`));
+
+    const botao = criar("button", { type: "button", class: "botao botao--cheio", "aria-label": `Ver telas de ${projeto.nome}` }, "Ver telas", icone("seta"));
+    botao.addEventListener("click", () => abrirDetalhes(projeto));
     const links = linksProjeto(projeto);
     links.prepend(botao);
+    texto.append(links);
 
-    return criar("li", { class: "cartao projeto", "data-revelar": "" }, imagem,
-      criar("div", { class: "projeto__corpo" },
-        criar("h3", {}, projeto.nome),
-        criar("p", {}, projeto.descricao),
-        listaTecnologias(projeto.tecnologias),
-        links));
+    return criar("li", { class: "projeto", "data-revelar": "" }, visual, texto);
   }
 
   /* ---------- Janela de detalhes ---------- */
@@ -162,11 +172,12 @@
 
   /* ---------- Habilidades, contatos e currículo ---------- */
 
-  function montarHabilidades() {
+  // Tecnologias agrupadas por área. As que têm "codigo" mostram um exemplo no notebook.
+  function montarHabilidades(mostrarCodigo) {
     const painel = $("#painel-habilidade");
     const botoes = HABILIDADES.map(({ nome, icone: arquivo }) =>
-      criar("button", { type: "button", class: "cartao habilidade", "aria-controls": "painel-habilidade" },
-        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 46, height: 46 }), criar("span", {}, nome)));
+      criar("button", { type: "button", class: "chip", "aria-controls": "painel-habilidade" },
+        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 22, height: 22 }), criar("span", {}, nome)));
 
     const mostrar = (indice) => {
       botoes.forEach((b, i) => b.setAttribute("aria-pressed", String(i === indice)));
@@ -174,21 +185,19 @@
     };
     botoes.forEach((botao, i) => botao.addEventListener("click", () => {
       mostrar(i);
-      // No celular o painel fica abaixo da lista: rola só o necessário para ele aparecer.
-      painel.scrollIntoView({ block: "nearest" });
+      mostrarCodigo(HABILIDADES[i].codigo);
     }));
 
-    $("#lista-habilidades").append(...botoes.map((b) => criar("li", { "data-revelar": "" }, b)));
+    const areas = [...new Set(HABILIDADES.map((h) => h.area))];
+    $("#lista-habilidades").append(...areas.map((area) => criar("div", { class: "grupo" },
+      criar("h3", {}, area),
+      criar("ul", {}, ...HABILIDADES.flatMap((h, i) => (h.area === area ? [criar("li", {}, botoes[i])] : []))))));
     mostrar(0);
   }
 
-  function conteudoHabilidade({ nome, icone: arquivo, area, texto, tecnologia, todosProjetos, cursos = [] }) {
-    const projetos = PROJETOS.filter((p) => todosProjetos || p.tecnologias.includes(tecnologia));
-    const conteudo = criar("div", { class: "painel__conteudo" },
-      criar("div", { class: "painel__topo" },
-        criar("img", { src: `assets/icons/${arquivo}`, alt: "", width: 54, height: 54 }),
-        criar("div", {}, criar("h3", {}, nome), criar("p", {}, area))),
-      criar("p", {}, texto));
+  function conteudoHabilidade({ nome, texto, tecnologia, todosProjetos, cursos = [] }) {
+    const projetos = PROJETOS.filter((p) => todosProjetos || (tecnologia && p.tecnologias.includes(tecnologia)));
+    const conteudo = criar("div", { class: "painel__conteudo" }, criar("h3", {}, nome), criar("p", {}, texto));
 
     if (projetos.length) {
       conteudo.append(criar("h4", {}, "Projetos em que usei"),
@@ -215,6 +224,7 @@
       { nome: "E-mail", simbolo: "email", cheio: false, atributos: email && { href: `mailto:${email}` } },
       { nome: "WhatsApp", simbolo: "whatsapp", cheio: true, atributos: whatsapp && linkExterno(`https://wa.me/${whatsapp.replace(/\D/g, "")}`) },
     ];
+    if (whatsapp) Object.assign($("#hero-whatsapp"), linkExterno(`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Olá, Davi! Vi seu portfólio e quero conversar sobre um site.")}`));
     $("#redes").append(...redes.map(({ nome, simbolo, cheio, atributos }) => {
       if (atributos) return criar("li", {}, criar("a", { class: "rede", ...atributos }, icone(simbolo, cheio), nome));
       const rotulo = `${nome} (em breve)`;
@@ -262,7 +272,7 @@
       agendado = false;
       topo.classList.toggle("rolou", scrollY > 10);
       const noFim = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-      let atual = noFim ? secoes.length - 1 : 0;
+      let atual = noFim ? secoes.length - 1 : -1; // no topo, nenhum item fica marcado
       if (!noFim) secoes.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.38) atual = i; });
       links.forEach((a, i) => {
         a.classList.toggle("ativo", i === atual);
@@ -393,14 +403,15 @@
       ["k:</main>"],
     ] },
     css: { arquivo: "style.css", linhas: [
-      ["c:/* brilho neon */"],
-      ["f:.notebook", " {"],
-      ["  ", "v:transform", ": ", "k:rotateY", "(-30deg);"],
-      ["  ", "v:box-shadow", ": 0 0 60px ", "s:#701AFF", ";"],
+      ["c:/* botão do WhatsApp */"],
+      ["f:.botao", " {"],
+      ["  ", "v:background", ": ", "s:#5B23DD", ";"],
+      ["  ", "v:border-radius", ": 12px;"],
+      ["  ", "v:transition", ": ", "k:transform", " .2s;"],
       ["}"],
       [""],
-      ["f:.notebook", "k::hover", " {"],
-      ["  ", "v:cursor", ": ", "s:grab", ";"],
+      ["f:.botao", "k::hover", " {"],
+      ["  ", "v:transform", ": ", "k:translateY", "(-2px);"],
       ["}"],
     ] },
     js: { arquivo: "catalogo.js", linhas: [
@@ -442,23 +453,16 @@
     $$(".linha").forEach((linha, i) => linha.style.setProperty("--n", i));
 
     const empurrar = moverNotebook();
-    prepararExemplos(teclas, empurrar);
+    return prepararExemplos(teclas, empurrar);
   }
 
   /* Movimento: uma mola leva a posição atual até o alvo. Só "transform" muda, um
-     quadro por vez, e o laço para quando tudo assenta ou o hero sai da tela. */
+     quadro por vez, e o laço para quando tudo assenta ou a seção sai da tela. */
   function moverNotebook() {
-    const hero = $(".hero");
+    const area = $(".habilidades__visual");
     const cena = $("#cena");
     const note = $("#note");
     const reflexo = $(".editor__reflexo");
-    // Cada camada anda uma distância diferente: dá profundidade à cena.
-    const camadas = [
-      ...$$(".flut", cena).map((el, i) => [el, [26, 34, 22, 38, 30, 24][i]]),
-      ...$$(".simbolo", cena).map((el) => [el, -16]),
-      [$(".trilhas", cena), -9],
-      [$(".brilho", cena), 14],
-    ];
     const limitar = (v, max) => Math.max(-max, Math.min(max, v));
     const eixo = () => ({ atual: 0, alvo: 0, vel: 0 });
     const x = eixo();
@@ -468,7 +472,6 @@
     let quadro = 0;
     let anterior = 0;
     let visivel = true;
-    let escala = 1; // em telas pequenas, os ícones andam menos
 
     const passo = (e, dt) => {
       e.vel += ((e.alvo - e.atual) * 95 - e.vel * 13) * dt;
@@ -477,9 +480,6 @@
     const desenhar = () => {
       note.style.transform = `rotateX(${(-24 + y.atual).toFixed(3)}deg) rotateY(${(-30 + x.atual).toFixed(3)}deg)`;
       reflexo.style.transform = `translate3d(${(x.atual * 1.6).toFixed(2)}%, 0, 0)`;
-      const px = limitar(x.atual / 18, 1) * escala;
-      const py = limitar(-y.atual / 18, 1) * escala;
-      camadas.forEach(([el, d]) => { el.style.transform = `translate3d(${(px * d).toFixed(2)}px, ${(py * d).toFixed(2)}px, 0)`; });
     };
     const animar = (agora) => {
       let dt = Math.min((agora - anterior) / 1000, 0.05);
@@ -500,13 +500,13 @@
       acordar();
     };
 
-    hero.addEventListener("pointermove", (e) => {
+    area.addEventListener("pointermove", (e) => {
       if (e.pointerType === "mouse" && !arraste) {
         ponteiro = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 };
         mirar();
       }
     }, { passive: true });
-    hero.addEventListener("pointerleave", () => { if (!arraste) { ponteiro = { x: 0, y: 0 }; mirar(); } });
+    area.addEventListener("pointerleave", () => { if (!arraste) { ponteiro = { x: 0, y: 0 }; mirar(); } });
 
     // Arrastar gira o notebook. No toque, "touch-action: pan-y" mantém a rolagem vertical.
     cena.addEventListener("pointerdown", (e) => {
@@ -530,13 +530,11 @@
     };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach((tipo) => cena.addEventListener(tipo, soltar));
 
-    new ResizeObserver(([{ contentRect }]) => { escala = contentRect.width / 620; }).observe(cena);
-
     new IntersectionObserver(([{ isIntersecting }]) => {
       visivel = isIntersecting;
-      hero.classList.toggle("pausado", !visivel);
+      area.classList.toggle("pausado", !visivel);
       acordar();
-    }).observe(hero);
+    }).observe(area);
 
     return (forcaX, forcaY) => { x.vel += forcaX; y.vel += forcaY; acordar(); };
   }
@@ -545,8 +543,6 @@
     const codigo = $(".editor__codigo");
     const inicial = [...codigo.childNodes];
     const [aba, outraAba] = $$(".editor__barra b");
-    const botoes = $$("[data-codigo]");
-    const cena = $("#cena");
     let quadro = 0;
 
     function digitar(linhas) {
@@ -590,43 +586,31 @@
       quadro = requestAnimationFrame(escrever);
     }
 
-    botoes.forEach((botao) => botao.addEventListener("click", () => {
-      const exemplo = EXEMPLOS[botao.dataset.codigo];
+    let atual = null;
+    // Mostra o exemplo da tecnologia escolhida; sem exemplo, volta ao código inicial.
+    return (chave) => {
+      const exemplo = EXEMPLOS[chave];
+      if ((exemplo ?? null) === atual) return;
+      atual = exemplo ?? null;
       cancelAnimationFrame(quadro);
       teclas.forEach((t) => t.classList.remove("acesa"));
-      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
       aba.textContent = exemplo?.arquivo ?? "portfolio.js";
       outraAba.textContent = exemplo ? "portfolio.js" : "style.css";
       if (exemplo) digitar(exemplo.linhas);
       else codigo.replaceChildren(...inicial);
-
-      // O notebook dá um leve impulso na direção do ícone escolhido.
-      const a = botao.getBoundingClientRect();
-      const b = cena.getBoundingClientRect();
-      empurrar((a.left + a.width / 2 < b.left + b.width / 2 ? -1 : 1) * 95, (a.top < b.top + b.height / 2 ? 1 : -1) * 45);
-    }));
-  }
-
-  function iluminarCartoes() {
-    document.addEventListener("pointermove", (e) => {
-      const cartao = e.target instanceof Element && e.target.closest(".cartao");
-      if (!cartao) return;
-      const area = cartao.getBoundingClientRect();
-      cartao.style.setProperty("--mx", `${e.clientX - area.left}px`);
-      cartao.style.setProperty("--my", `${e.clientY - area.top}px`);
-    }, { passive: true });
+      empurrar(-70, 30); // um leve impulso, vindo da lista à esquerda
+    };
   }
 
   /* ---------- Início ---------- */
 
+  const mostrarCodigo = prepararNotebook();
   montarProjetos();
-  montarHabilidades();
+  montarHabilidades(mostrarCodigo);
   montarRedes();
   prepararCurriculo();
   prepararMenu();
   prepararFormulario();
-  prepararNotebook();
-  iluminarCartoes();
   prepararRevelacao();
   $("#ano").textContent = new Date().getFullYear();
 })();

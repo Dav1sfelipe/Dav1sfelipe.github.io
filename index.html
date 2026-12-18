@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Davi Souza | Desenvolvedor Web</title>
-  <meta name="description" content="Portfólio de Davi Souza, desenvolvedor web. Conheça os sites e projetos desenvolvidos, as habilidades técnicas e as formas de contato.">
+  <meta name="description" content="Portfólio de Davi Souza, desenvolvedor web. Crio sites para pequenos negócios: o cliente vê o seu trabalho e chama no WhatsApp. Veja os projetos e fale comigo.">
   <meta name="author" content="Davi Souza">
-  <meta name="theme-color" content="#080B19">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#FBFAFF">
+  <meta name="color-scheme" content="light">
 
   <!-- Endereço público do site. Se publicar em outro endereço, troque nas 3 linhas abaixo, em robots.txt e em sitemap.xml. -->
   <link rel="canonical" href="https://dav1sfelipe.github.io/">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Davi Souza | Desenvolvedor Web">
-  <meta property="og:description" content="Transformando ideias em soluções digitais.">
+  <meta property="og:description" content="Crio sites para pequenos negócios. Veja os projetos e fale comigo.">
   <meta property="og:image" content="https://dav1sfelipe.github.io/assets/images/hero/compartilhamento.jpg">
   <meta property="og:image:width" content="1197">
   <meta property="og:image:height" content="628">
@@ -25,22 +25,19 @@
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ao publicar mudanças em css/ ou js/, troque o número depois de ?v= nas 3 linhas. Sem isso, o navegador pode usar arquivos antigos. -->
-  <link rel="stylesheet" href="css/style.css?v=20261216-3">
+  <link rel="stylesheet" href="css/style.css?v=20261218-1">
 
   <!-- Marca que há JavaScript: sem ele, todo o conteúdo continua visível. -->
   <script>document.documentElement.classList.add('js');</script>
-  <script src="js/config.js?v=20261216-3" defer></script>
-  <script src="js/script.js?v=20261216-3" defer></script>
+  <script src="js/config.js?v=20261218-1" defer></script>
+  <script src="js/script.js?v=20261218-1" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <!-- Ícones da interface, reutilizados com <use href="#i-nome"> -->
   <svg class="sprite" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4DA6FF"/><stop offset=".5" stop-color="#8A4DFF"/><stop offset="1" stop-color="#C04DFF"/></linearGradient>
-    </defs>
-    <symbol id="i-logo" viewBox="0 0 72 40"><g fill="none" stroke="url(#neon)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9 4 20l11 11M57 9l11 11-11 11M50 6 42 34"/><path d="M23 9v22h5c8 0 11-5 11-11S36 9 28 9z"/></g></symbol>
+    <symbol id="i-logo" viewBox="0 0 72 40"><g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9 4 20l11 11M57 9l11 11-11 11M50 6 42 34"/><path d="M23 9v22h5c8 0 11-5 11-11S36 9 28 9z"/></g></symbol>
     <symbol id="i-codigo" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
     <symbol id="i-inicio" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.500M10 21v-6h4v6"/></symbol>
     <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
@@ -77,45 +74,102 @@
       </button>
 
       <nav class="menu" id="menu" aria-label="Navegação principal">
-        <a href="#inicio" class="ativo" aria-current="true"><svg class="icone" aria-hidden="true"><use href="#i-inicio"/></svg>Início</a>
-        <a href="#sobre"><svg class="icone" aria-hidden="true"><use href="#i-pessoa"/></svg>Sobre Mim</a>
-        <a href="#projetos"><svg class="icone" aria-hidden="true"><use href="#i-pasta"/></svg>Projetos</a>
-        <a href="#habilidades"><svg class="icone" aria-hidden="true"><use href="#i-chip"/></svg>Habilidades</a>
-        <a href="#contato"><svg class="icone" aria-hidden="true"><use href="#i-email"/></svg>Contato</a>
+        <a href="#projetos">Projetos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#habilidades">Habilidades</a>
+        <a href="#contato" class="menu__destaque">Fale comigo</a>
       </nav>
     </div>
   </header>
 
   <main id="conteudo">
-    <!-- ============ 2. HERO ============ -->
+    <!-- ============ 2. INÍCIO ============ -->
     <section class="hero" id="inicio" aria-labelledby="titulo-hero">
-      <div class="hero__fundo" aria-hidden="true">
-        <i class="feixe"></i><i class="feixe"></i><i class="feixe"></i><i class="feixe"></i><i class="feixe"></i><i class="feixe"></i>
-      </div>
-
       <div class="container hero__grade">
         <div class="hero__texto">
-          <h1 id="titulo-hero">
-            <span class="hero__ola">Olá, eu sou</span>
-            <span class="hero__nome">Davi <em>Souza</em></span>
-          </h1>
-          <p class="hero__cargo">Desenvolvedor Web <svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg></p>
-          <p class="hero__descricao">Transformando ideias em soluções digitais. Desenvolvedor apaixonado por tecnologia, com foco em criar experiências incríveis na web.</p>
+          <p class="etiqueta">Davi Souza · desenvolvedor web em Poá, SP</p>
+          <h1 id="titulo-hero">Crio sites para pequenos negócios.</h1>
+          <p class="hero__descricao">Seu cliente vê o seu trabalho, entende o que você oferece e chama no WhatsApp com a mensagem pronta. Já fiz isso para um estúdio de unhas, uma dentista e uma marca de velas.</p>
           <div class="hero__acoes">
-            <a class="botao botao--cheio" href="#projetos"><svg class="icone" aria-hidden="true"><use href="#i-foguete"/></svg>Ver Projetos</a>
-            <!-- O destino vem de CONFIG.curriculo, em js/config.js -->
-            <a class="botao botao--contorno" id="curriculo" role="link" aria-disabled="true" tabindex="0"><svg class="icone" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar Currículo</a>
+            <a class="botao botao--cheio" href="#projetos">Ver os projetos<svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg></a>
+            <a class="botao botao--contorno" id="hero-whatsapp" href="#contato"><svg class="icone icone--cheio" aria-hidden="true"><use href="#i-whatsapp"/></svg>Chamar no WhatsApp</a>
           </div>
+          <!-- O destino vem de CONFIG.curriculo, em js/config.js -->
+          <a class="link-simples" id="curriculo" role="link" aria-disabled="true" tabindex="0"><svg class="icone" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar currículo (PDF)</a>
         </div>
 
-        <div class="hero__visual" role="group" aria-label="Notebook interativo: escolha uma tecnologia para ver um exemplo de código">
-          <div class="cena" id="cena">
-            <svg class="trilhas" aria-hidden="true" viewBox="0 0 620 540" fill="none">
-              <g class="trilhas__base"><path d="M0 92h70l38 38h70"/><path d="M620 196h-52l-34-34"/><path d="M20 452h84l40-40h60"/><path d="M620 470h-84l-34 34H380"/><path d="M300 0v30l34 34h90"/></g>
-              <g class="trilhas__pulso"><path pathLength="100" d="M0 92h70l38 38h70"/><path pathLength="100" d="M20 452h84l40-40h60"/><path pathLength="100" d="M620 470h-84l-34 34H380"/><path pathLength="100" d="M300 0v30l34 34h90"/></g>
-            </svg>
-            <div class="brilho" aria-hidden="true"></div>
-            <div class="note" id="note" aria-hidden="true">
+        <div class="hero__celulares" aria-hidden="true">
+          <div class="celular celular--1"><img src="assets/images/projects/manuela/celular.webp" alt="" width="585" height="1200"></div>
+          <div class="celular celular--2"><img src="assets/images/projects/natyelle/celular.webp" alt="" width="585" height="1200"></div>
+          <div class="celular celular--3"><img src="assets/images/projects/sinos/celular.webp" alt="" width="585" height="1200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. PROJETOS (gerados a partir de js/config.js) ============ -->
+    <section class="secao projetos" id="projetos" aria-labelledby="titulo-projetos">
+      <div class="container">
+        <div class="secao__topo" data-revelar>
+          <p class="etiqueta">Projetos</p>
+          <h2 id="titulo-projetos">Sites feitos para clientes reais</h2>
+          <p>Cada um foi pensado para o jeito que aquele negócio atende.</p>
+        </div>
+        <ul class="projetos__lista" id="lista-projetos"></ul>
+        <button class="botao botao--contorno" id="ver-todos" type="button" aria-expanded="false" aria-controls="lista-projetos" hidden><span>Ver todos os projetos</span><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg></button>
+        <noscript><p>Ative o JavaScript do navegador para ver os projetos.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ 4. COMO FUNCIONA ============ -->
+    <section class="secao como" id="como-funciona" aria-labelledby="titulo-como">
+      <div class="container">
+        <div class="secao__topo" data-revelar>
+          <p class="etiqueta">Como funciona</p>
+          <h2 id="titulo-como">Do primeiro papo ao site no ar</h2>
+        </div>
+        <ol class="passos">
+          <li data-revelar><span class="passos__numero">1</span><h3>Conversa</h3><p>Você me conta o que faz, como atende e o que o seu cliente precisa encontrar.</p></li>
+          <li data-revelar><span class="passos__numero">2</span><h3>Criação</h3><p>Monto o site com as suas fotos, textos e cores. Você acompanha e pede ajustes.</p></li>
+          <li data-revelar><span class="passos__numero">3</span><h3>Publicação</h3><p>O site vai ao ar, funciona no celular e leva o cliente direto para o seu WhatsApp.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 5. SOBRE ============ -->
+    <section class="secao sobre" id="sobre" aria-labelledby="titulo-sobre">
+      <div class="container sobre__grade">
+        <figure class="sobre__foto" data-revelar>
+          <img src="assets/images/perfil/davi-souza.webp" alt="Davi Souza sorrindo" width="640" height="800" loading="lazy">
+        </figure>
+        <div data-revelar>
+          <p class="etiqueta">Sobre mim</p>
+          <h2 id="titulo-sobre">Oi, eu sou o Davi.</h2>
+          <p class="sobre__destaque">Crio sites e sistemas para pequenos negócios, do layout à publicação.</p>
+          <p>Sou formado em Análise e Desenvolvimento de Sistemas e moro em Poá. Gosto de projetos em que o site resolve uma coisa concreta: mostrar os trabalhos de uma nail designer, explicar os tratamentos de uma dentista, transformar um catálogo de velas em pedidos pelo WhatsApp.</p>
+          <dl class="ficha">
+            <div><dt>Formação</dt><dd>Análise e Desenvolvimento de Sistemas<small>Centro Universitário Braz Cubas, conclusão em 2025</small></dd></div>
+            <div><dt>Idiomas</dt><dd>Inglês e espanhol<small>Nível intermediário</small></dd></div>
+            <div><dt>Local</dt><dd>Poá, São Paulo</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. HABILIDADES (geradas a partir de js/config.js) ============ -->
+    <section class="secao habilidades" id="habilidades" aria-labelledby="titulo-habilidades">
+      <div class="container habilidades__grade">
+        <div data-revelar>
+          <p class="etiqueta">Habilidades</p>
+          <h2 id="titulo-habilidades">O que eu uso para construir</h2>
+          <p>Escolha uma tecnologia para ver como e onde eu a utilizo.</p>
+          <div class="habilidades__grupos" id="lista-habilidades"></div>
+          <div class="painel" id="painel-habilidade" role="region" aria-label="Detalhes da habilidade" aria-live="polite"></div>
+        </div>
+
+        <div class="habilidades__visual" data-revelar>
+          <div class="cena" id="cena" aria-hidden="true">
+            <div class="note" id="note">
               <div class="note__tampa">
                 <div class="note__costas"></div>
                 <div class="note__tela">
@@ -123,7 +177,7 @@
                     <div class="editor__barra"><i></i><i></i><i></i><b>portfolio.js</b><b>style.css</b></div>
                     <div class="editor__corpo">
                       <div class="editor__lateral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<pre class="editor__codigo"><span class="linha"><span class="cod-c">// ideias em soluções digitais</span></span><span class="linha"><span class="cod-k">const</span> <span class="cod-v">dev</span> = {</span><span class="linha">  nome: <span class="cod-s">'Davi Souza'</span>,</span><span class="linha">  cargo: <span class="cod-s">'Desenvolvedor Web'</span>,</span><span class="linha">  stack: [<span class="cod-s">'HTML'</span>, <span class="cod-s">'CSS'</span>, <span class="cod-s">'JS'</span>],</span><span class="linha">};</span><span class="linha"> </span><span class="linha"><span class="cod-k">function</span> <span class="cod-f">criar</span>(<span class="cod-v">ideia</span>) {</span><span class="linha">  <span class="cod-k">const</span> <span class="cod-v">site</span> = <span class="cod-f">projetar</span>(ideia);</span><span class="linha">  site.<span class="cod-f">codificar</span>(dev.stack);</span><span class="linha">  <span class="cod-k">return</span> site.<span class="cod-f">publicar</span>();</span><span class="linha">}</span><span class="linha"> </span><span class="linha"><span class="cod-f">criar</span>(<span class="cod-s">'seu próximo site'</span>);<b class="cursor"></b></span></pre>
+<pre class="editor__codigo"><span class="linha"><span class="cod-c">// um site para o seu negócio</span></span><span class="linha"><span class="cod-k">const</span> <span class="cod-v">dev</span> = {</span><span class="linha">  nome: <span class="cod-s">'Davi Souza'</span>,</span><span class="linha">  cargo: <span class="cod-s">'Desenvolvedor Web'</span>,</span><span class="linha">  stack: [<span class="cod-s">'HTML'</span>, <span class="cod-s">'CSS'</span>, <span class="cod-s">'JS'</span>],</span><span class="linha">};</span><span class="linha"> </span><span class="linha"><span class="cod-k">function</span> <span class="cod-f">criar</span>(<span class="cod-v">ideia</span>) {</span><span class="linha">  <span class="cod-k">const</span> <span class="cod-v">site</span> = <span class="cod-f">projetar</span>(ideia);</span><span class="linha">  site.<span class="cod-f">codificar</span>(dev.stack);</span><span class="linha">  <span class="cod-k">return</span> site.<span class="cod-f">publicar</span>();</span><span class="linha">}</span><span class="linha"> </span><span class="linha"><span class="cod-f">criar</span>(<span class="cod-s">'seu próximo site'</span>);<b class="cursor"></b></span></pre>
                     </div>
                   </div>
                 </div>
@@ -136,81 +190,19 @@
                 <div class="note__lado note__lado--d"></div>
               </div>
             </div>
-            <button type="button" class="flut flut--codigo" data-codigo="inicio" aria-label="Voltar ao código inicial" aria-pressed="true"><svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg></button>
-            <button type="button" class="flut flut--html" data-codigo="html" aria-label="Ver exemplo em HTML" aria-pressed="false"><img src="assets/icons/html5.svg" alt="" width="40" height="40" draggable="false"></button>
-            <button type="button" class="flut flut--js" data-codigo="js" aria-label="Ver exemplo em JavaScript" aria-pressed="false"><img src="assets/icons/javascript.svg" alt="" width="40" height="40" draggable="false"></button>
-            <button type="button" class="flut flut--css" data-codigo="css" aria-label="Ver exemplo em CSS" aria-pressed="false"><img src="assets/icons/css3.svg" alt="" width="40" height="40" draggable="false"></button>
-            <button type="button" class="flut flut--react" data-codigo="react" aria-label="Ver exemplo em React" aria-pressed="false"><img src="assets/icons/react.svg" alt="" width="40" height="40" draggable="false"></button>
-            <button type="button" class="flut flut--java" data-codigo="java" aria-label="Ver exemplo em Java" aria-pressed="false"><img src="assets/icons/java.svg" alt="" width="40" height="40" draggable="false"></button>
-            <span class="simbolo simbolo--1" aria-hidden="true">{ }</span><span class="simbolo simbolo--2" aria-hidden="true">[ ]</span><span class="simbolo simbolo--3" aria-hidden="true">//</span>
           </div>
-          <p class="hero__dica">Arraste o notebook e toque nos ícones</p>
+          <p class="habilidades__dica">Arraste o notebook. HTML, CSS, JavaScript, React e Java mostram um exemplo na tela.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ 3. SOBRE ============ -->
-    <section class="secao sobre" id="sobre" aria-labelledby="titulo-sobre">
-      <div class="container sobre__grade">
-        <figure class="sobre__foto" data-revelar>
-          <img src="assets/images/perfil/davi-souza.webp" alt="Davi Souza sorrindo" width="640" height="800" loading="lazy">
-        </figure>
-        <div data-revelar>
-          <h2 id="titulo-sobre">Sobre <em>Mim</em></h2>
-          <p class="sobre__destaque">Crio sites e sistemas para pequenos negócios, do layout à publicação.</p>
-          <p>Já desenvolvi projetos para um estúdio de unhas, uma clínica odontológica e uma marca de velas artesanais. Em todos, o objetivo é o mesmo: uma página bonita, fácil de usar e que leve o cliente até o contato.</p>
-          <dl class="ficha">
-            <div><dt>Formação</dt><dd>Análise e Desenvolvimento de Sistemas<small>Centro Universitário Braz Cubas, conclusão em 2025</small></dd></div>
-            <div><dt>Idiomas</dt><dd>Inglês e espanhol<small>Nível intermediário</small></dd></div>
-            <div><dt>Local</dt><dd>Poá, São Paulo</dd></div>
-          </dl>
-        </div>
-        <ul class="valores">
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-codigo"/></svg><div><h3>Desenvolvimento Web</h3><p>Sites e sistemas que funcionam no celular e no computador.</p></div></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-grafico"/></svg><div><h3>Análise de Dados</h3><p>Estudos em Python e Power BI para organizar e ler informações.</p></div></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-ideia"/></svg><div><h3>Soluções Criativas</h3><p>Um visual pensado para a identidade de cada marca.</p></div></li>
-          <li class="cartao valor" data-revelar><svg class="icone" aria-hidden="true"><use href="#i-qualidade"/></svg><div><h3>Compromisso com a Qualidade</h3><p>Código organizado, acessível e fácil de atualizar.</p></div></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ 4. PROJETOS (gerados a partir de js/config.js) ============ -->
-    <section class="secao projetos" id="projetos" aria-labelledby="titulo-projetos">
-      <div class="container">
-        <div class="secao__topo" data-revelar>
-          <div>
-            <h2 id="titulo-projetos">Meus <em>Projetos</em></h2>
-            <p>Confira alguns dos sites e projetos que desenvolvi até o momento.</p>
-          </div>
-          <button class="botao botao--contorno botao--menor" id="ver-todos" type="button" aria-expanded="false" aria-controls="lista-projetos" hidden><span>Ver todos os projetos</span><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg></button>
-        </div>
-        <ul class="projetos__lista" id="lista-projetos"></ul>
-        <noscript><p>Ative o JavaScript do navegador para ver os projetos.</p></noscript>
-      </div>
-    </section>
-
-    <!-- ============ 5. HABILIDADES (geradas a partir de js/config.js) ============ -->
-    <section class="secao habilidades" id="habilidades" aria-labelledby="titulo-habilidades">
-      <div class="container">
-        <div class="secao__topo" data-revelar>
-          <div>
-            <h2 id="titulo-habilidades">Minhas <em>Habilidades</em></h2>
-            <p>Escolha uma tecnologia para ver como e onde eu a utilizo.</p>
-          </div>
-        </div>
-        <div class="habilidades__grade">
-          <ul class="habilidades__lista" id="lista-habilidades"></ul>
-          <div class="cartao painel" id="painel-habilidade" role="region" aria-label="Detalhes da habilidade" aria-live="polite" data-revelar></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 6. CONTATO ============ -->
+    <!-- ============ 7. CONTATO ============ -->
     <section class="secao contato" id="contato" aria-labelledby="titulo-contato">
       <div class="container duas-colunas duas-colunas--estreita">
         <div data-revelar>
-          <h2 id="titulo-contato">Vamos <em>Conversar?</em></h2>
-          <p>Estou sempre aberto a novas oportunidades, projetos e colaborações!</p>
+          <p class="etiqueta">Contato</p>
+          <h2 id="titulo-contato">Vamos conversar sobre o seu site?</h2>
+          <p>Me conte o que você faz e o que seus clientes precisam encontrar. Também estou aberto a vagas e parcerias.</p>
           <ul class="redes" id="redes" aria-label="Canais de contato"></ul>
         </div>
         <form class="formulario" id="formulario" novalidate data-revelar>
@@ -238,7 +230,7 @@
     </section>
   </main>
 
-  <!-- ============ 7. RODAPÉ ============ -->
+  <!-- ============ 8. RODAPÉ ============ -->
   <footer class="rodape">
     <div class="container rodape__linha">
       <div class="marca">

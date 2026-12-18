@@ -29,6 +29,7 @@ const CONFIG = {
 
 /* Para adicionar um projeto, copie um bloco { ... }, cole no fim da lista e edite.
    imagem: arquivo em assets/images/projects/ (ideal: 1200 x 750 px)
+   tipo: o ramo do cliente, mostrado acima do nome
    imagemIlustrativa: true mostra o selo "Imagem ilustrativa"
 
    detalhes (opcional) aparece na janela "Ver detalhes". Campos vazios não aparecem:
@@ -41,6 +42,7 @@ const CONFIG = {
 const PROJETOS = [
   {
     nome: "Natyelle Nail Designer",
+    tipo: "Estúdio de unhas",
     descricao: "Site e painel de agendamentos para estúdio de unhas.",
     imagem: "assets/images/projects/natyelle/inicio.webp",
     imagemIlustrativa: false,
@@ -67,6 +69,7 @@ const PROJETOS = [
   },
   {
     nome: "Manuela Queiroz Odontologia",
+    tipo: "Clínica odontológica",
     descricao: "Landing page profissional para clínica odontológica.",
     imagem: "assets/images/projects/manuela/inicio.webp",
     imagemIlustrativa: false,
@@ -92,6 +95,7 @@ const PROJETOS = [
   },
   {
     nome: "Sinos e Velas",
+    tipo: "Marca de produtos artesanais",
     descricao: "Site de velas, sabonetes e perfumes artesanais.",
     imagem: "assets/images/projects/sinos/inicio.webp",
     imagemIlustrativa: false,
@@ -122,28 +126,30 @@ const PROJETOS = [
 /* Ao clicar em uma habilidade, o painel mostra o texto, os projetos e os cursos.
    tecnologia: nome usado em PROJETOS.tecnologias. Os projetos são encontrados por ele.
    todosProjetos: true lista todos os projetos (Git e GitHub)
+   codigo: mostra um exemplo no notebook (html, css, js, react ou java)
+   area: agrupa as tecnologias na lista
    cursos: opcional, para o que ainda não aparece em um projeto */
 const HABILIDADES = [
-  { nome: "HTML5", icone: "html5.svg", area: "Front-end", tecnologia: "HTML",
+  { nome: "HTML5", icone: "html5.svg", area: "Front-end", tecnologia: "HTML", codigo: "html",
     texto: "Estruturo páginas com marcação semântica, que funcionam bem em buscadores e leitores de tela. Este portfólio também é feito assim." },
-  { nome: "CSS3", icone: "css3.svg", area: "Front-end", tecnologia: "CSS",
-    texto: "Crio layouts responsivos e animações sem depender de bibliotecas. O notebook em 3D no início desta página é só CSS." },
-  { nome: "JavaScript", icone: "javascript.svg", area: "Front-end", tecnologia: "JavaScript",
+  { nome: "CSS3", icone: "css3.svg", area: "Front-end", tecnologia: "CSS", codigo: "css",
+    texto: "Crio layouts responsivos e animações sem depender de bibliotecas. O notebook em 3D desta seção é só CSS." },
+  { nome: "JavaScript", icone: "javascript.svg", area: "Front-end", tecnologia: "JavaScript", codigo: "js",
     texto: "Uso para dar vida às páginas: catálogos, carrosséis, filtros e mensagens prontas para o WhatsApp. No servidor, trabalho com Node.js." },
-  { nome: "React", icone: "react.svg", area: "Front-end", tecnologia: "React",
+  { nome: "React", icone: "react.svg", area: "Front-end", tecnologia: "React", codigo: "react",
     texto: "Construo interfaces maiores em componentes, com TypeScript, como sites com painel administrativo." },
-  { nome: "Java", icone: "java.svg", area: "Back-end", tecnologia: "Java",
+  { nome: "Java", icone: "java.svg", area: "Back-end", tecnologia: "Java", codigo: "java",
     texto: "Desenvolvo a parte do servidor com Spring Boot: regras de negócio, login e acesso ao banco de dados." },
   { nome: "Git", icone: "git.svg", area: "Ferramentas", todosProjetos: true,
     texto: "Registro cada etapa do código, o que permite revisar mudanças e voltar atrás com segurança." },
   { nome: "GitHub", icone: "github.svg", area: "Ferramentas", todosProjetos: true,
     texto: "Guardo meus projetos e publico sites pelo GitHub Pages, incluindo este portfólio." },
-  { nome: "PostgreSQL", icone: "postgresql.svg", area: "Banco de dados", tecnologia: "PostgreSQL",
+  { nome: "PostgreSQL", icone: "postgresql.svg", area: "Back-end", tecnologia: "PostgreSQL",
     texto: "Modelo os dados e uso regras do próprio banco, como a que impede dois atendimentos no mesmo horário." },
-  { nome: "Python", icone: "python.svg", area: "Programação e dados",
+  { nome: "Python", icone: "python.svg", area: "Estudando",
     texto: "Estudo Python com foco em estruturas de dados e orientação a objetos.",
     cursos: ["Desenvolvendo um Projeto Completo Python com Estruturas de Dados", "Desenvolvimento Orientado a Objetos com Python"] },
-  { nome: "Power BI", icone: "powerbi.svg", area: "Análise de dados",
+  { nome: "Power BI", icone: "powerbi.svg", area: "Estudando",
     texto: "Estudo a criação de painéis para transformar dados em informação fácil de ler.",
     cursos: ["Análise de Dados no Power BI"] },
 ];
