@@ -602,10 +602,67 @@
     };
   }
 
+  /* ---------- Vitrine de celulares ---------- */
+
+  function prepararVitrine() {
+    const area = $("#vitrine");
+    const celulares = $$(".celular", area);
+    const nome = $("#vitrine-nome");
+    let atual = 1; // começa com o do meio na frente
+    let relogio = 0;
+    let inicio = null;
+    let arrastou = false;
+
+    const mostrar = (indice) => {
+      atual = (indice + celulares.length) % celulares.length;
+      celulares.forEach((cel, i) => {
+        const pos = (i - atual + celulares.length) % celulares.length;
+        cel.className = `celular ${["pos-centro", "pos-dir", "pos-esq"][pos]}`;
+        cel.setAttribute("aria-current", String(pos === 0));
+      });
+      nome.textContent = celulares[atual].dataset.nome;
+    };
+    // Qualquer toque do visitante para a troca automática.
+    const parar = () => clearInterval(relogio);
+    const passar = (direcao) => { parar(); mostrar(atual + direcao); };
+
+    $("#vitrine-anterior").addEventListener("click", () => passar(-1));
+    $("#vitrine-proximo").addEventListener("click", () => passar(1));
+    // Tocar num celular de lado traz ele para a frente; o da frente leva aos projetos.
+    celulares.forEach((cel, i) => cel.addEventListener("click", () => {
+      if (arrastou) return;
+      if (i !== atual) { parar(); mostrar(i); }
+      else $("#projetos").scrollIntoView();
+    }));
+
+    // Arrastar para o lado troca de site. No toque, "touch-action: pan-y" mantém a rolagem.
+    area.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      inicio = e.clientX;
+      arrastou = false;
+      area.classList.add("arrastando");
+    });
+    area.addEventListener("pointermove", (e) => {
+      if (inicio === null || arrastou) return;
+      const dx = e.clientX - inicio;
+      if (Math.abs(dx) > 40) { arrastou = true; passar(dx < 0 ? 1 : -1); }
+    });
+    const soltar = () => {
+      inicio = null;
+      area.classList.remove("arrastando");
+      setTimeout(() => { arrastou = false; }, 0);
+    };
+    ["pointerup", "pointercancel", "pointerleave"].forEach((tipo) => area.addEventListener(tipo, soltar));
+
+    mostrar(atual);
+    if (!reduzMovimento.matches) relogio = setInterval(() => mostrar(atual + 1), 4500);
+  }
+
   /* ---------- Início ---------- */
 
   const mostrarCodigo = prepararNotebook();
   montarProjetos();
+  prepararVitrine();
   montarHabilidades(mostrarCodigo);
   montarRedes();
   prepararCurriculo();

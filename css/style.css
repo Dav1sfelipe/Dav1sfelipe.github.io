@@ -124,11 +124,20 @@ p { text-wrap: pretty; }
 .hero__descricao { max-width: 33rem; margin-top: 1.4rem; font-size: clamp(1.08rem, 1rem + .35vw, 1.22rem); }
 .hero__acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
 .hero__acoes + .link-simples { margin-top: 1.4rem; }
-.hero__celulares { position: relative; height: clamp(380px, 40vw, 520px); }
-.hero__celulares .celular { position: absolute; width: 42%; }
-.celular--1 { left: 0; top: 14%; rotate: -6deg; }
-.celular--2 { left: 29%; top: 0; z-index: 1; width: 46% !important; }
-.celular--3 { right: 0; top: 16%; rotate: 6deg; }
+/* Vitrine: três celulares que giram. O do meio fica na frente; arraste ou use as setas. */
+.hero__celulares { position: relative; height: clamp(400px, 40vw, 520px); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.hero__celulares.arrastando { cursor: grabbing; }
+.hero__celulares .celular { position: absolute; left: 27%; top: 2%; width: 46%; border: 0; cursor: pointer; transition: transform .6s var(--suave), box-shadow .6s; }
+.hero__celulares .celular img { pointer-events: none; }
+.celular.pos-centro { z-index: 2; transform: none; cursor: grab; }
+.celular.pos-esq { z-index: 1; transform: translate(-58%, 9%) rotate(-7deg) scale(.88); }
+.celular.pos-dir { z-index: 1; transform: translate(58%, 9%) rotate(7deg) scale(.88); }
+.celular.pos-esq, .celular.pos-dir { box-shadow: 0 10px 24px rgb(26 15 69 / .14); }
+.vitrine__controles { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.25rem; }
+.vitrine__nome { min-width: 15rem; color: var(--tinta); font-weight: 600; text-align: center; }
+.vitrine__seta { display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--borda); border-radius: 50%; background: var(--branco); color: var(--tinta); transition: border-color .2s, color .2s; }
+.vitrine__seta:hover { border-color: var(--roxo); color: var(--roxo); }
+#vitrine-anterior .icone { transform: scaleX(-1); }
 
 /* ---------- 6. Projetos ---------- */
 .projetos__lista { display: grid; gap: clamp(4rem, 8vw, 6.5rem); }
@@ -331,7 +340,7 @@ button.rede { border-style: dashed; }
 .hero__texto > :nth-child(2) { animation-delay: .06s; }
 .hero__texto > :nth-child(3) { animation-delay: .12s; }
 .hero__texto > :nth-child(4) { animation-delay: .18s; }
-.hero__celulares { animation: aparecer .9s .2s ease-out backwards; }
+.hero__vitrine { animation: aparecer .9s .2s ease-out backwards; }
 
 /* Usa "translate" para não disputar com o "transform" do hover. */
 .js [data-revelar] { transition: opacity .6s var(--suave) var(--atraso, 0s), translate .6s var(--suave) var(--atraso, 0s); }
@@ -341,7 +350,8 @@ button.rede { border-style: dashed; }
 @media (max-width: 1000px) {
   .detalhes__grade { grid-template-columns: 1fr; }
   .hero__grade { grid-template-columns: 1fr; gap: 3rem; }
-  .hero__celulares { width: min(100%, 460px); height: auto; aspect-ratio: 1 / 1.02; margin-inline: auto; }
+  .hero__vitrine { width: min(100%, 460px); margin-inline: auto; }
+  .hero__celulares { height: auto; aspect-ratio: 1 / 1.08; }
   .projeto, .projeto:nth-child(even) { grid-template-columns: 1fr; gap: 2rem; }
   .projeto:nth-child(even) .projeto__visual { order: 0; padding: 0 9% 8% 0; }
   .projeto:nth-child(even) .projeto__celular { left: auto; right: 0; }
@@ -371,6 +381,7 @@ button.rede { border-style: dashed; }
   .ficha { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
+  .vitrine__nome { min-width: 0; flex: 1; font-size: .95rem; }
   .container { width: calc(100% - 2.5rem); }
   .detalhes__topo { padding-left: 1.1rem; }
   .detalhes__grade { padding: 1.1rem; }
