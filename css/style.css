@@ -405,3 +405,15 @@ button.rede { border-style: dashed; }
 
 /* O ícone do GitHub é branco: escurece no fundo claro */
 img[src$="github.svg"] { filter: brightness(0); }
+
+/* Projetos entrando pelas laterais na rolagem (script.js define --p de 0 a 1) */
+.rolagem-projetos .projetos { overflow-x: clip; }
+.rolagem-projetos .projeto__visual,
+.rolagem-projetos .projeto__texto { will-change: transform; opacity: calc(.1 + var(--p, 0) * .9); }
+.rolagem-projetos .projeto__visual { transform: translateX(calc((1 - var(--p, 0)) * -55vw)); }
+.rolagem-projetos .projeto__texto { transform: translateX(calc((1 - var(--p, 0)) * 55vw)); }
+@media (min-width: 1001px) {
+  /* Nos projetos pares a tela fica à direita: ela vem da direita e o texto da esquerda */
+  .rolagem-projetos .projeto:nth-child(even) .projeto__visual { transform: translateX(calc((1 - var(--p, 0)) * 55vw)); }
+  .rolagem-projetos .projeto:nth-child(even) .projeto__texto { transform: translateX(calc((1 - var(--p, 0)) * -55vw)); }
+}

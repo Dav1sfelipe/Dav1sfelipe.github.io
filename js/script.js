@@ -99,7 +99,7 @@
     links.prepend(botao);
     texto.append(links);
 
-    return criar("li", { class: "projeto", "data-revelar": "" }, visual, texto);
+    return criar("li", { class: "projeto" }, visual, texto);
   }
 
   /* ---------- Janela de detalhes ---------- */
@@ -658,11 +658,45 @@
     if (!reduzMovimento.matches) relogio = setInterval(() => mostrar(atual + 1), 4500);
   }
 
+  /* ---------- Projetos entrando pelas laterais ----------
+     Conforme a página rola, a tela vem de um lado e o texto do outro, até se
+     encontrarem no centro. --p vai de 0 (fora) a 1 (no lugar); o CSS faz o resto. */
+
+  function animarProjetos() {
+    // Tela e texto contam cada um a sua posição: no celular, um fica abaixo do outro.
+    const projetos = $$(".projeto__visual, .projeto__texto");
+    if (reduzMovimento.matches || !projetos.length) return;
+    document.documentElement.classList.add("rolagem-projetos");
+    let agendado = false;
+    const atualizar = () => {
+      agendado = false;
+      projetos.forEach((projeto) => {
+        if (projeto.closest("[hidden]")) return;
+        // Lado a lado, os dois andam juntos; empilhados (até 1000px), cada um no seu tempo.
+        const { top } = (innerWidth > 1000 ? projeto.parentElement : projeto).getBoundingClientRect();
+        // Começa quando o topo entra pela base da tela e termina perto do meio dela.
+        const p = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * 0.65)));
+        const suave = 1 - (1 - p) ** 3;
+        projeto.style.setProperty("--p", suave.toFixed(3));
+      });
+    };
+    const agendar = () => {
+      if (agendado) return;
+      agendado = true;
+      requestAnimationFrame(atualizar);
+    };
+    addEventListener("scroll", agendar, { passive: true });
+    addEventListener("resize", agendar);
+    $("#ver-todos").addEventListener("click", agendar);
+    atualizar();
+  }
+
   /* ---------- Início ---------- */
 
   const mostrarCodigo = prepararNotebook();
   montarProjetos();
   prepararVitrine();
+  animarProjetos();
   montarHabilidades(mostrarCodigo);
   montarRedes();
   prepararCurriculo();
